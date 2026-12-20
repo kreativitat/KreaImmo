@@ -6,8 +6,8 @@ The existing menu opens `cost/immopreadcharges_card.php?action=create`. This
 alias redirects to a read-only GET form. **Listar** submits `selectyearcost`
 and uses the charge start year. A new company with configured types but no
 charges can query the current year. Configure active types in the receipt
-settings under **Ajuste de custos**. The report displays the existing dispatch
-flag without creating allocation lines or calculating tenant liabilities.
+settings under **Ajuste de custos**. Listing is read-only. Eligible charges
+link to the manual allocation form or their confirmed details.
 
 The native integration runner covers inactive, malformed and foreign type
 selections, empty data, cross-year periods, property isolation, gross amounts
@@ -17,6 +17,47 @@ Select two years, follow the page links and verify the selected year persists.
 Compare the filter, table and navigation with Dolibarr's
 `/admin/tools/ui/index.php` and `/compta/bank/list.php`. At narrow widths,
 check that each charge remains readable without horizontal page scrolling.
+
+## Tenant allocations
+
+Open **Repartição de Encargos**, select a year and use **Listar** and
+**Repartir**. The cost card also opens this form for configured charges.
+Existing property distributions remain separate. Internal users need cost,
+property, lease and renter read access, including commercial visibility.
+Cost write access is required to preview, confirm or cancel.
+
+An active charge must have a positive gross amount in whole cents. Only
+validated tenants with a validated lease overlapping the period on that
+exact property qualify. Dates are inclusive and an open end is allowed.
+Multiple leases for one tenant produce a single amount field. Enter positive
+amounts using a decimal comma or point. Blanks and zero exclude a tenant.
+At least one amount must be positive. The owner on the charge, or the
+property owner if omitted, carries the remainder shown in the preview.
+The total cannot exceed the charge. Confirmation creates no billing,
+accounting or banking records.
+
+The saved record includes the source period, currency, author, owner,
+positive tenant shares and supporting lease references and dates. The
+monthly tenant report sums active shares by start month and renter ID with
+its own optional cost type filter. To correct a split, use **Ver repartição**
+and **Anular repartição** before editing or reallocating. Cancelled versions
+retain their lines and protect referenced records against deletion.
+
+Install the schema before exposing the new PHP files. In the native module
+installer or an incremental deployment with Dolibarr's `run_sql`, apply
+`sql/llx_kreaimmo_tenant_allocation.sql` and `sql/llx_kreaimmo_tenant_share.sql`
+then both matching `.key.sql` files. Verify the two unique indexes, the
+company/year index and all six foreign keys. Existing installations require
+no backfill, new permissions or jobs. Keep both tables on rollback. Restore
+the previous files only if there are no saved splits. Otherwise retain
+the history guards and reconcile the records before switching versions.
+
+Run `php test/integration/tenant_allocation.php` in the same disposable
+environment as [the native suite](../test/integration/README.md).
+Check entry, preview, revision, confirmation and cancellation in the native
+theme on desktop and mobile. Verify two simultaneous confirmations save
+one version. A failed second line must roll back the header, first line
+and dispatch flag. Never inject test failures on a live installation.
 
 ## Insurance and condominium register — unreleased
 

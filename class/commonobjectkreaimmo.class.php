@@ -190,7 +190,46 @@ class CommonObjectKreaImmo extends CommonObject
 		if (!$this->checkKreaImmoWriteAccess()) {
 			return -1;
 		}
-		return parent::deleteCommon($user, $notrigger, $forcechilddeletion);
+		// Native deletion removes documents before the final SQL DELETE. Protect history,
+		// including cancelled versions, before any such irreversible work.
+		$references = array(
+			'kreaimmo_immocost' => 'fk_cost', 'kreaimmo_immocost_type' => 'fk_cost_type',
+			'kreaimmo_immoproperty' => 'fk_property', 'kreaimmo_immoowner' => 'fk_owner',
+			'kreaimmo_immorenter' => 'fk_renter',
+		);
+		if (!isset($references[$this->table_element])) {
+			return parent::deleteCommon($user, $notrigger, $forcechilddeletion);
+		}
+		if (!$this->db->begin()) {
+			return -1;
+		}
+		try {
+			$id = (int) $this->id;
+			$lock = $this->db->query('SELECT t.rowid FROM '.MAIN_DB_PREFIX.$this->table_element.' t WHERE t.rowid='.$id
+				.' AND '.$this->getKreaImmoScopeSQL('t').' FOR UPDATE');
+			$field = $references[$this->table_element];
+			$table = $field === 'fk_renter' ? 'tenant_share' : 'tenant_allocation';
+			$linked = $this->db->query('SELECT rowid FROM '.MAIN_DB_PREFIX.'kreaimmo_'.$table.' WHERE '.$field.'='.$id.$this->db->plimit(1).' FOR UPDATE');
+			if (!$lock || !$this->db->fetch_object($lock) || !$linked) {
+				$this->db->rollback();
+				return -1;
+			}
+			if ($this->db->fetch_object($linked)) {
+				$this->error = 'ErrorRecordHasChildren';
+				$this->errors[] = $this->error;
+				$this->db->rollback();
+				return 0;
+			}
+			$result = parent::deleteCommon($user, $notrigger, $forcechilddeletion);
+			if ($result <= 0 || !$this->db->commit()) {
+				$this->db->rollback();
+				return $result === 0 ? 0 : -1;
+			}
+			return $result;
+		} catch (Throwable $error) {
+			$this->db->rollback();
+			throw $error;
+		}
 	}
 
 	/** @inheritdoc */

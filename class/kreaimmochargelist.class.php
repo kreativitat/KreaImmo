@@ -30,6 +30,9 @@ class KreaImmoChargeList
 		$sql = ' FROM '.MAIN_DB_PREFIX.'kreaimmo_immocost_type t';
 		$sql .= ($includeEmptyTypes ? ' LEFT JOIN ' : ' INNER JOIN ').MAIN_DB_PREFIX.'kreaimmo_immocost c';
 		$sql .= ' ON c.fk_cost_type = t.rowid AND c.entity = t.entity';
+		if (!$includeEmptyTypes) {
+			$sql .= ' LEFT JOIN '.MAIN_DB_PREFIX.'kreaimmo_tenant_allocation a ON a.fk_cost=c.rowid AND a.entity=c.entity AND a.active=1';
+		}
 		if ($showProperty) {
 			$sql .= ' LEFT JOIN '.MAIN_DB_PREFIX.'kreaimmo_immoproperty p ON p.rowid = c.fk_property AND p.entity = c.entity';
 		}
@@ -73,7 +76,8 @@ class KreaImmoChargeList
 		if (!is_int($year) || $year < 1000 || $year > 9999 || $limit < 1 || $limit > 100 || $offset < 0) {
 			throw new InvalidArgumentException('Invalid charge list range');
 		}
-		$sql = 'SELECT c.rowid, c.ref, c.label, c.date_start, c.date_end, c.amount, c.dispatch, t.label AS type_label';
+		$sql = 'SELECT c.rowid, c.ref, c.label, c.date_start, c.date_end, c.amount, c.dispatch, c.status, t.label AS type_label, a.rowid AS allocation_id';
+		$sql .= ', EXISTS (SELECT 1 FROM '.MAIN_DB_PREFIX.'kreaimmo_immocost_detail d WHERE d.fk_immocost=c.rowid) AS has_detail';
 		if ($showProperty) {
 			$sql .= ', p.ref AS property_ref, p.label AS property_label';
 		}

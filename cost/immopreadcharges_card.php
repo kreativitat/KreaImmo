@@ -16,7 +16,7 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
-/** Annual charge allocation report. The cost card owns all editing operations. */
+/** Annual charge allocation report and entry point for individual splits. */
 
 // Load Dolibarr environment
 $res = 0;
@@ -60,8 +60,9 @@ if ($action === 'create' && ($_SERVER['REQUEST_METHOD'] === 'GET' || GETPOST('ac
 }
 kreaimmoRequirePageAccess('cost');
 require_once __DIR__.'/../class/kreaimmochargelist.class.php';
+require_once __DIR__.'/../class/kreaimmotenantallocation.class.php';
 require_once __DIR__.'/../class/html.formkreaimmo.class.php';
-$langs->loadLangs(array('kreaimmo@kreaimmo', 'spreadcharges@kreaimmo', 'other'));
+$langs->loadLangs(array('kreaimmo@kreaimmo', 'spreadcharges@kreaimmo', 'tenantallocation@kreaimmo', 'other'));
 
 if (GETPOST('cancel', 'alpha')) {
 	header('Location: '.dol_buildpath('/kreaimmo/cost/immocost_list.php', 1));
@@ -129,6 +130,9 @@ if ($errorKey) {
 	print '<p class="opacitymedium" role="status">'.($submitted ? $langs->trans('ChargeListEmpty', $year) : $langs->trans('ChargeListHint')).'</p>';
 } else {
 	$costCard = dol_buildpath('/kreaimmo/cost/immocost_card.php', 1);
+	$splitCard = dol_buildpath('/kreaimmo/cost/tenant_allocation.php', 1);
+	$canView = KreaImmoTenantAllocation::allowed();
+	$canSplit = $canView && kreaimmoPageHasRight('cost', 'write');
 	print '<div class="div-table-responsive"><table class="tagtable liste centpercent" id="charge-list">';
 	print '<thead><tr class="liste_titre"><th scope="col">'.$langs->trans('ChargeItem').'</th>';
 	if ($showProperty) {
@@ -145,8 +149,12 @@ if ($errorKey) {
 		}
 		print '<td>'.dol_print_date($db->jdate($row->date_start), 'day').' – '.dol_print_date($db->jdate($row->date_end), 'day').'</td>';
 		print '<td class="right nowrap amount">'.($row->amount === null ? '—' : price($row->amount, 0, $langs, 1, -1, -1, $conf->currency)).'</td>';
-		$allocated = (int) $row->dispatch === 1;
-		print '<td class="center">'.dolGetBadge($langs->trans($allocated ? 'ChargeAllocated' : 'ChargePending'), '', $allocated ? 'success' : 'secondary').'</td></tr>';
+		$allocated = $row->allocation_id || $row->has_detail || (int) $row->dispatch === 1;
+		print '<td class="center">'.dolGetBadge($langs->trans($allocated ? 'ChargeAllocated' : 'ChargePending'), '', $allocated ? 'success' : 'secondary');
+		if (($row->allocation_id && $canView) || (!$allocated && $canSplit && (int) $row->status === 1)) {
+			print '<br><a href="'.$splitCard.'?id='.(int) $row->rowid.'&amp;page='.$page.'">'.$langs->trans($allocated ? 'SplitView' : 'SplitStart').'</a>';
+		}
+		print '</td></tr>';
 	}
 	print '</tbody></table></div>';
 }

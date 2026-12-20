@@ -71,6 +71,20 @@ $mesg = '';
 $id = GETPOST('id', 'int');
 $action = GETPOST('action');
 
+// Configured charges use the tenant workflow. Preserve existing property distributions.
+$sql = 'SELECT c.fk_cost_type, c.dispatch, a.rowid AS allocation_id,'
+	.' EXISTS (SELECT 1 FROM '.MAIN_DB_PREFIX.'kreaimmo_immocost_detail d WHERE d.fk_immocost=c.rowid) AS has_detail'
+	.' FROM '.MAIN_DB_PREFIX.'kreaimmo_immocost c LEFT JOIN '.MAIN_DB_PREFIX.'kreaimmo_tenant_allocation a'
+	.' ON a.fk_cost=c.rowid AND a.entity=c.entity AND a.active=1 WHERE c.rowid='.(int) $id.' AND c.entity='.(int) $conf->entity;
+$result = $db->query($sql);
+if (!$result || !($source = $db->fetch_object($result))) {
+	httponly_accessforbidden();
+}
+if ($source->allocation_id || ($source->fk_cost_type && !$source->dispatch && !$source->has_detail
+	&& in_array((string) $source->fk_cost_type, explode(',', trim(getDolGlobalString('KREAIMMO_TYPECOST_ADJUST'))), true))) {
+	header('Location: '.dol_buildpath('/kreaimmo/cost/tenant_allocation.php', 1).'?id='.(int) $id, true, 303);
+	exit;
+}
 
 $htmlimmo = new FormKreaImmo($db);
 $costDetail = new KreaImmoCost_Detail($db);

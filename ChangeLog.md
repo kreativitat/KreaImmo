@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Allocate charges manually to tenants of the directly linked property.
+  Show the owner's balance before confirmation and preserve cancelled splits.
+  The monthly tenant report uses confirmed amounts. No billing is generated.
+  Install both [allocation tables and keys](doc/VALIDATION.md#tenant-allocations)
+  before switching the cost and document guards.
+
 - Add opt-in, company-scoped utility classification after supplier invoice
   validation. Store repeat-safe decisions in `kreaimmo_utility_decision`.
   Uncertain cases appear in the meter list's bill review queue. Install the

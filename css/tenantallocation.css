@@ -1,0 +1,65 @@
+/* Copyright (C) 2026 Kreativität Works <mail@kreativitat.com>
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+.ki-split {
+	max-width: 68rem;
+	overflow-wrap: anywhere;
+	font-variant-numeric: tabular-nums;
+}
+.ki-split-source, .ki-split-actions {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 1rem;
+}
+.ki-split-source {
+	justify-content: space-between;
+	padding: 1rem;
+	margin: .75rem 0 1.25rem;
+	background: var(--colorbacktitle1, rgba(125, 135, 155, .09));
+	border-radius: .4rem;
+	line-height: 1.65;
+}
+.ki-split-source strong {
+	display: block;
+	font-size: 1.5rem;
+	font-weight: 600;
+}
+#ki-shares th, #ki-shares td { padding: .65rem .85rem; }
+#ki-shares th[scope="row"] { text-align: left; font-weight: 500; }
+#ki-shares input { width: 9rem; max-width: 100%; box-sizing: border-box; }
+.ki-split-totals {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto;
+	max-width: 25rem;
+	margin: 1rem 0 1rem auto;
+}
+.ki-split-totals > * { margin: 0; padding: .5rem .85rem; }
+.ki-split-totals dd { text-align: right; }
+.ki-split-totals > :nth-last-child(-n+2) {
+	font-weight: 600;
+	border-top: 1px solid var(--colortopbordertitle1, #aaa);
+}
+.ki-split-actions { justify-content: flex-end; margin-top: 1.25rem; }
+.ki-split-actions .button { margin: 0; }
+.ki-split-actions summary { cursor: pointer; text-align: right; padding: .65rem 0; }
+.ki-split :focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+@media (max-width: 760px) {
+	.ki-split .table-fiche-title .titre { white-space: normal; }
+	.ki-split .table-fiche-title .toptitle { display: flex; flex-wrap: wrap; align-items: center; }
+	.ki-split .table-fiche-title .col-right { margin-left: auto; }
+	.ki-split .ki-split-source .right { text-align: left; }
+	#ki-shares, #ki-shares tbody { display: block; width: 100%; }
+	#ki-shares thead { position: absolute; clip-path: inset(50%); width: 1px; overflow: hidden; }
+	#ki-shares tbody tr {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) auto;
+		align-items: center;
+		padding: .65rem .85rem;
+	}
+	#ki-shares tbody th, #ki-shares tbody td { height: auto; padding: .25rem 0; border: 0; white-space: normal; }
+	#ki-shares tbody td:first-of-type { grid-column: 1 / -1; grid-row: 2; }
+	#ki-shares tbody td:last-child { padding-left: .5rem; }
+	#ki-shares input { width: 6.75rem; min-height: 2.5rem; font-size: 1rem; }
+	.ki-split-actions .button { width: 100%; white-space: normal; height: auto; }
+}

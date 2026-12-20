@@ -225,54 +225,25 @@ foreach( $months_list as $month_name )
 print '<td align="right"><b>'.$langs->trans("Total").'</b></td></tr>';
 
 
-$sql = "SELECT CONCAT(irer.firstname, ' ', irer.lastname) AS renter_name";
-foreach( $months_list as $month_num => $month_name )
-{
-	$sql .= ', ROUND(SUM(case when MONTH(ic.date_start)='.$month_num.' then ic.amount else 0 end),2) AS month_'.$month_num;
-}
-$sql .= " FROM " . MAIN_DB_PREFIX . "kreaimmo_immocost as ic";
-$sql .= " INNER JOIN " . MAIN_DB_PREFIX . "kreaimmo_immocost_type as it ON ic.fk_cost_type = it.rowid";
-$sql .= " INNER JOIN " . MAIN_DB_PREFIX . "kreaimmo_immoproperty as ll ON ic.fk_property = ll.rowid";
-$sql .= " INNER JOIN " . MAIN_DB_PREFIX . "kreaimmo_immorent as ir ON  ir.fk_property = ll.rowid";
-$sql .= " INNER JOIN " . MAIN_DB_PREFIX . "kreaimmo_immorenter as irer ON ir.fk_renter = irer.rowid";
-$sql .= " WHERE ic.entity = ".((int) $conf->entity)." AND ic.date_start >= '" . $db->idate ( dol_get_first_day ( $y, 1, false ) ) . "'";
-$sql .= ' AND it.entity = '.((int) $conf->entity).' AND ll.entity = '.((int) $conf->entity).' AND ir.entity = '.((int) $conf->entity).' AND irer.entity = '.((int) $conf->entity);
-$sql .= "  AND ic.date_start <= '" . $db->idate ( dol_get_last_day ( $y, 12, false ) ) . "'";
-$typeCostRenterRenter = getDolGlobalString('KREAIMMO_TYPECOST_RENTER_RENTER');
-if (!empty($typeCostRenterRenter)) {
-	$sql .= "  AND it.rowid IN (".$typeCostRenterRenter.")";
-}
-$sql .= " GROUP BY irer.lastname";
-
-
-$resql = $db->query ( $sql );
-if ($resql)
-{
-	$i = 0;
-	$num = $db->num_rows ( $resql );
-
-	while ( $i < $num )
-	{
-		$row = $db->fetch_row ( $resql );
-		$total = 0;
-
-		print '<tr class="oddeven"><td>' . $row [0] . '</td>';
-		foreach( $months_list as $month_num => $month_name )
-		{
-			print '<td align="right">' . $row [$month_num] . '</td>';
-			$total += $row [$month_num];
-		}
-		print '<td align="right"><b>' . $total . '</b></td>';
-		print '</tr>';
-		$i ++;
+require_once __DIR__.'/../class/kreaimmotenantallocation.class.php';
+$langs->loadLangs(array('tenantallocation@kreaimmo', 'spreadcharges@kreaimmo'));
+try {
+	$allocations = new KreaImmoTenantAllocation($db);
+	$shares = $allocations->monthly($y);
+	if (!$shares) {
+		print '<tr><td colspan="14" class="opacitymedium">'.$langs->trans('SplitNoneSaved').'</td></tr>';
 	}
-	$db->free ( $resql );
+	foreach ($shares as $share) {
+		print '<tr class="oddeven"><td>'.dol_escape_htmltag($share['label']).'</td>';
+		foreach ($months_list as $month_num => $month_name) {
+			$cents = $share['months'][$month_num] ?? 0;
+			print '<td class="right">'.($cents ? KreaImmoTenantAllocation::displayAmount($cents, $share['currency']) : '—').'</td>';
+		}
+		print '<td class="right"><strong>'.KreaImmoTenantAllocation::displayAmount(array_sum($share['months']), $share['currency']).'</strong></td></tr>';
+	}
+} catch (DomainException | RuntimeException $error) {
+	print '<tr><td class="warning" colspan="14">'.$langs->trans($error->getMessage()).'</td></tr>';
 }
-else
-{
-	print $db->lasterror (); // affiche la derniere erreur sql
-}
-
 
 print "</table>\n";
 print '</td><td valign="top" width="70%" class="notopnoleftnoright">';

@@ -23,14 +23,14 @@
  */
 
 // Put here all includes required by your class file
-require_once __DIR__.'/commonobjectkreaimmo.class.php';
+require_once __DIR__.'/kreaimmocostguard.class.php';
 //require_once DOL_DOCUMENT_ROOT . '/societe/class/societe.class.php';
 //require_once DOL_DOCUMENT_ROOT . '/product/class/product.class.php';
 
 /**
  * Class for KreaImmoCost_Detail
  */
-class KreaImmoCost_Detail extends CommonObjectKreaImmo
+class KreaImmoCost_Detail extends KreaImmoCostGuard
 {
 	/**
 	 * @var string ID to identify managed object

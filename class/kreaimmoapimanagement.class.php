@@ -217,6 +217,13 @@ class KreaImmoApiManagement
 	 */
 	private function prepare($object, $operation, array $fields, $receipt, $hash, $locking)
 	{
+		if ($this->resource === 'costs' && $operation !== 'create') {
+			$result = $this->query('SELECT rowid FROM '.$this->db->prefix().'kreaimmo_tenant_allocation WHERE entity='.$this->entity
+				.' AND fk_cost='.(int) $object->id.' AND active=1'.($locking ? ' FOR UPDATE' : ''));
+			if ($this->db->fetch_object($result)) {
+				throw new RestException(409, 'Cancel the tenant allocation before changing the charge');
+			}
+		}
 		if (in_array($operation, array('create', 'update'), true)) {
 			$contract = $this->contracts()[$this->resource];
 			$allowed = explode(',', $contract['fields']);
@@ -284,7 +291,7 @@ class KreaImmoApiManagement
 			if ($this->resource === 'receipts' && (int) $object->status !== 0) {
 				throw new RestException(409, 'Only draft unpaid receipts can be deleted');
 			}
-			$this->assertUnreferenced($object, $hash, $locking);
+			$this->assertUnreferenced($object, $hash, $locking, true);
 			$this->assertNoDocuments($object);
 		}
 		if ($operation === 'validate') {
@@ -699,8 +706,8 @@ class KreaImmoApiManagement
 		}
 	}
 
-	/** @param CommonObjectKreaImmo $object Target @param resource|HashContext $hash Hash @param bool $locking Lock dependents @return void */
-	private function assertUnreferenced($object, $hash, $locking)
+	/** @param CommonObjectKreaImmo $object Target @param resource|HashContext $hash Hash @param bool $locking Lock dependents @param bool $deleting Check historical references too @return void */
+	private function assertUnreferenced($object, $hash, $locking, $deleting = false)
 	{
 		$dependencies = array(
 			'owners' => array('immoproperty:fk_owner', 'immorent:fk_owner', 'immoreceipt:fk_owner', 'immopayment:fk_owner', 'immocost:fk_owner'),
@@ -709,6 +716,12 @@ class KreaImmoApiManagement
 			'leases' => array('immoreceipt:fk_rent', 'immopayment:fk_rent'), 'receipts' => array('immopayment:fk_receipt'),
 			'costs' => array('immocost_detail:fk_immocost'),
 		);
+		if ($deleting) {
+			$dependencies['costs'][] = 'tenant_allocation:fk_cost';
+			$dependencies['owners'][] = 'tenant_allocation:fk_owner';
+			$dependencies['properties'][] = 'tenant_allocation:fk_property';
+			$dependencies['renters'][] = 'tenant_share:fk_renter';
+		}
 		foreach (isset($dependencies[$this->resource]) ? $dependencies[$this->resource] : array() as $dependency) {
 			list($table, $field) = explode(':', $dependency);
 			$result = $this->query('SELECT rowid FROM '.$this->db->prefix().'kreaimmo_'.$table.' WHERE '.$field.'='.(int) $object->id.$this->db->plimit(1).($locking ? ' FOR UPDATE' : ''));
