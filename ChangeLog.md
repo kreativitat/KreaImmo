@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Implement the read-only annual charge allocation list. Scope the year selector
+  and results to active adjustment types in the current company, keep the year
+  across pages and show each charge's allocation flag. No reactivation required.
+
 - Associate utility types with existing validated supplier invoices through
   previewed, additive native category links. No invoice or ledger edits.
 

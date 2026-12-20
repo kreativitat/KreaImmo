@@ -38,6 +38,7 @@ require_once DOL_DOCUMENT_ROOT.'/api/class/api_access.class.php';
 require_once DOL_DOCUMENT_ROOT.'/api/class/api.class.php';
 require_once dirname(__DIR__, 2).'/class/api_kreaimmo.class.php';
 require_once dirname(__DIR__, 2).'/class/actions_kreaimmo.class.php';
+require_once dirname(__DIR__, 2).'/class/kreaimmochargelist.class.php';
 require_once dirname(__DIR__, 2).'/class/kreaimmoproperty_type.class.php';
 require_once dirname(__DIR__, 2).'/class/kreaimmocompteur_type.class.php';
 foreach (array('building', 'cost_detail', 'spreadzone', 'compteur_cost', 'owner_type', 'cost_type') as $name) {
@@ -372,6 +373,62 @@ function qaAuxChain($entity)
 	$aux['spreadzone'] = qaCreate(qaNew('KreaImmoSpreadZone', array('fk_property_parent' => $parents['property']->id, 'fk_property_child' => $parents['property']->id, 'percent_application' => '50.25')));
 	$aux['compteur_cost'] = qaCreate(qaNew('KreaImmoCompteur_Cost', array('fk_immocompteur_type' => $parents['compteur']->compteur_type_id, 'cost_year' => 2026, 'amount' => '12.35')));
 	return $aux;
+}
+
+/** Keep deliberately inconsistent references inside a disposable savepoint. */
+function qaChargeListChecks(array $aux)
+{
+	global $db, $conf, $fixtures;
+	$original = $conf->global->KREAIMMO_TYPECOST_ADJUST ?? null;
+	$local = (int) $aux[2]['cost_type']->id;
+	$foreign = (int) $aux[3]['cost_type']->id;
+	$report = new KreaImmoChargeList($db);
+	qaQuery('SAVEPOINT charge_list');
+	try {
+		qaCheck('charge report distinguishes missing, malformed and foreign settings from no charges', function () use ($conf, $report, $local, $foreign) {
+			foreach (array('', '0', $local.',invalid', (string) $foreign) as $invalid) {
+				$conf->global->KREAIMMO_TYPECOST_ADJUST = $invalid;
+				try {
+					$report->countsByYear();
+					qaAssert(false, 'Invalid adjustment type accepted');
+				} catch (DomainException $error) {
+					qaAssert($error->getMessage() === 'ChargeSetupRequired', 'Unexpected setup error');
+				}
+			}
+			$conf->global->KREAIMMO_TYPECOST_ADJUST = (string) $local;
+			qaAssert($report->countsByYear() === array(), 'Unexpected years without matching costs');
+		});
+		$conf->global->KREAIMMO_TYPECOST_ADJUST = $local.','.$foreign;
+		qaCheck('charge report scopes both sides of the type join, start years, property visibility and pages', function () use ($fixtures, $report, $local, $foreign) {
+			$table = MAIN_DB_PREFIX.'kreaimmo_immocost';
+			$first = (int) $fixtures[2]['cost']->id;
+			qaQuery("UPDATE ".$table." SET fk_cost_type=".$local.", date_start='2025-12-31', date_end='2026-01-02', dispatch=1 WHERE rowid=".$first);
+			qaQuery('UPDATE '.$table.' SET fk_cost_type='.$local.' WHERE rowid='.(int) $fixtures[3]['cost']->id);
+			$second = qaCreate(qaNew('KreaImmoCost', array('fk_cost_type' => $local, 'label' => 'Second charge', 'date_start' => dol_mktime(12, 0, 0, 12, 31, 2025), 'date_end' => dol_mktime(12, 0, 0, 12, 31, 2025))));
+			qaQuery('UPDATE '.$table.' SET fk_property='.(int) $fixtures[3]['property']->id.' WHERE rowid='.(int) $second->id);
+			qaAssert($report->countsByYear() === array(2025 => 2), 'Foreign or overlapping years leaked');
+			qaAssert($report->fetchPage(2026, 10, 0, true) === array(), 'Wrong year listed');
+			$newer = $report->fetchPage(2025, 1, 0, true);
+			$older = $report->fetchPage(2025, 1, 1, true);
+			qaAssert(count($newer) === 1 && (int) $newer[0]->rowid === (int) $second->id && $newer[0]->property_ref === null, 'Unstable ordering or foreign property');
+			qaAssert(count($older) === 1 && (int) $older[0]->rowid === $first && (int) $older[0]->dispatch === 1, 'Incorrect charge details');
+			qaAssert($older[0]->property_ref === (string) $fixtures[2]['property']->ref, 'Incorrect property reference');
+			qaDecimal('123.45', $older[0]->amount, 'Gross charge');
+			qaAssert(!property_exists($report->fetchPage(2025, 1, 1, false)[0], 'property_label'), 'Property exposed without access');
+			qaQuery('UPDATE '.$table.' SET fk_cost_type='.$foreign.' WHERE rowid='.$first);
+			qaAssert($report->countsByYear() === array(2025 => 1), 'Foreign type counted');
+			qaQuery('UPDATE '.MAIN_DB_PREFIX.'kreaimmo_immocost_type SET active=0 WHERE rowid='.$local);
+			qaAssert($report->fetchPage(2025, 10, 0, true) === array(), 'Inactive type listed');
+		});
+	} finally {
+		qaQuery('ROLLBACK TO SAVEPOINT charge_list');
+		qaQuery('RELEASE SAVEPOINT charge_list');
+		if ($original === null) {
+			unset($conf->global->KREAIMMO_TYPECOST_ADJUST);
+		} else {
+			$conf->global->KREAIMMO_TYPECOST_ADJUST = $original;
+		}
+	}
 }
 
 /** Exercise public real-estate evidence with synthetic native records only. */
@@ -1286,6 +1343,7 @@ try {
 		$conf->entity = 2;
 		$user = qaUser();
 		if (isset($aux[2], $aux[3])) {
+			qaChargeListChecks($aux);
 			qaRecordApiChecks($aux);
 			qaLookupChecks($aux);
 			qaManagementChecks();

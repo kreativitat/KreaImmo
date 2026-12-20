@@ -1,0 +1,13 @@
+MenuSpreadCharges=Kostenverteilung
+YearOfCommonCostToAdjust=Abrechnungsjahr
+ChargeListButton=Auflisten
+ChargeItem=Kostenposition
+ChargePeriod=Zeitraum
+ChargeAllocation=Verteilung
+ChargeAllocated=Verteilt
+ChargePending=Ausstehend
+ChargeListHint=Wählen Sie das Anfangsjahr der Kosten und klicken Sie auf „Auflisten“.
+ChargeListEmpty=Für die unter „Kostenanpassung“ gewählten Kostenarten beginnen im Jahr %s keine Kostenzeiträume.
+ChargeYearInvalid=Wählen Sie ein gültiges Jahr.
+ChargeSetupRequired=Wählen Sie in den KreaImmo-Einstellungen unter „Kostenanpassung“ mindestens eine aktive Kostenart aus.
+ChargeListFailed=Die Kosten konnten nicht geladen werden. Bitte versuchen Sie es erneut.

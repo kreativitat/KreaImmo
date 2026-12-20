@@ -1,0 +1,13 @@
+MenuSpreadCharges=Charge allocation
+YearOfCommonCostToAdjust=Allocation year
+ChargeListButton=List
+ChargeItem=Charge
+ChargePeriod=Period
+ChargeAllocation=Allocation
+ChargeAllocated=Allocated
+ChargePending=Pending
+ChargeListHint=Select the year the charges started and click List.
+ChargeListEmpty=No charges start in %s for the types selected under Cost adjustment.
+ChargeYearInvalid=Select a valid year.
+ChargeSetupRequired=Select at least one active cost type under Cost adjustment in KreaImmo settings.
+ChargeListFailed=Unable to load charges. Please try again.

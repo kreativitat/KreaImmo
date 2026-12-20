@@ -312,7 +312,7 @@ class ActionsKreaImmo
     {
         global $user, $langs;
         $search_boxvalue = ''; // ??????????
-        if ($user->rights->kreaimmo->read) {
+        if (!empty($user->rights->kreaimmo->read)) {
             if (in_array($parameters['currentcontext'], array('globalcard', 'searchform', 'leftblock'))) {  // do something only for the context 'somecontext1' or 'somecontext2'
                 $langs->load("kreaimmo@kreaimmo");
                 $this->results = [

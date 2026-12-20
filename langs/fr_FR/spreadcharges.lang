@@ -1,0 +1,11 @@
+ChargeListButton=Lister
+ChargeItem=Charge
+ChargePeriod=Période
+ChargeAllocation=Répartition
+ChargeAllocated=Répartie
+ChargePending=À répartir
+ChargeListHint=Sélectionnez l’année de début des charges et cliquez sur « Lister ».
+ChargeListEmpty=Aucune charge ne débute en %s pour les types sélectionnés dans « Ajustement des coûts ».
+ChargeYearInvalid=Sélectionnez une année valide.
+ChargeSetupRequired=Sélectionnez au moins un type de coût actif dans « Ajustement des coûts » dans la configuration de KreaImmo.
+ChargeListFailed=Impossible de charger les charges. Veuillez réessayer.

@@ -315,28 +315,25 @@ class FormKreaImmo extends Form
 		}
 	}
 
-	public function selectYearImmoCost($selected = '', $htmlname = 'selectyearcost')
+	/** Print the native year selector. The list page already has the eligible years. */
+	public function selectYearImmoCost($selected = '', $htmlname = 'selectyearcost', $years = null)
 	{
-		global $conf, $langs;
-		if (empty($conf->global->KREAIMMO_TYPECOST_ADJUST)) {
-			setEventMessage($langs->trans('MissingConfigurationTypeCostForAdjust'),'errors');
-		} else {
-			$dataYear=array();
-			$sql = 'SELECT DISTINCT YEAR(date_start) as yearcost FROM ' . MAIN_DB_PREFIX . 'kreaimmo_immocost WHERE fk_cost_type IN (' . $conf->global->KREAIMMO_TYPECOST_ADJUST . ')';
-			$sql .= 'ORDER BY date_start DESC';
-			$resql=$this->db->query($sql);
-
-			if ($resql) {
-				while($obj=$this->db->fetch_object($resql)) {
-
-					$dataYear[$obj->yearcost] = $obj->yearcost;
-				}
-			} else {
-				setEventMessage($this->db->lasterror,'errors');
+		global $langs;
+		if ($years === null) {
+			require_once __DIR__.'/kreaimmochargelist.class.php';
+			try {
+				$years = array_keys((new KreaImmoChargeList($this->db))->countsByYear());
+			} catch (DomainException | RuntimeException $error) {
+				$langs->load('spreadcharges@kreaimmo');
+				setEventMessage($langs->trans($error->getMessage()), 'errors');
+				return;
 			}
-
-			print $this::selectarray($htmlname,$dataYear,$selected, 1, 0, 0, '', 0, 0, 0, '', 'minwidth100');
 		}
+		$options = array();
+		foreach ($years as $year) {
+			$options[(int) $year] = (int) $year;
+		}
+		print Form::selectarray($htmlname, $options, $selected, $selected === '' ? 1 : 0, 0, 0, 'required', 0, 0, 0, '', 'flat minwidth100', 0);
 	}
 
 	public function selectYearCompteur($selected = '', $htmlname = 'year')

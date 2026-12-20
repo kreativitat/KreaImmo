@@ -1,0 +1,11 @@
+ChargeListButton=Listar
+ChargeItem=Encargo
+ChargePeriod=Período
+ChargeAllocation=Repartição
+ChargeAllocated=Repartido
+ChargePending=Por repartir
+ChargeListHint=Selecione o ano de início dos encargos e clique em «Listar».
+ChargeListEmpty=Não há encargos com início em %s para os tipos selecionados em «Ajuste de custos».
+ChargeYearInvalid=Selecione um ano válido.
+ChargeSetupRequired=Selecione pelo menos um tipo de custo ativo em «Ajuste de custos» na configuração do KreaImmo.
+ChargeListFailed=Não foi possível consultar os encargos. Tente novamente.

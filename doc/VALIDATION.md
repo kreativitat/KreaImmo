@@ -1,5 +1,23 @@
 # KreaImmo validation
 
+## Annual charge allocation list
+
+The existing menu opens `cost/immopreadcharges_card.php?action=create`. This
+alias redirects to a read-only GET form. **Listar** submits `selectyearcost`
+and uses the charge start year. A new company with configured types but no
+charges can query the current year. Configure active types in the receipt
+settings under **Ajuste de custos**. The report displays the existing dispatch
+flag without creating allocation lines or calculating tenant liabilities.
+
+The native integration runner covers inactive, malformed and foreign type
+selections, empty data, cross-year periods, property isolation, gross amounts
+and deterministic paging. With synthetic data, also check the menu as a cost
+reader, a reader without property permission and a user without cost access.
+Select two years, follow the page links and verify the selected year persists.
+Compare the filter, table and navigation with Dolibarr's
+`/admin/tools/ui/index.php` and `/compta/bank/list.php`. At narrow widths,
+check that each charge remains readable without horizontal page scrolling.
+
 ## Insurance and condominium register — unreleased
 
 The [owner register](DOSSIER.md) was tested with Dolibarr 24.0.2, PHP 8.4.5

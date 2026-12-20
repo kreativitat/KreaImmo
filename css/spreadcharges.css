@@ -1,0 +1,39 @@
+/* Copyright (C) 2026 Kreativität Works <mail@kreativitat.com>
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+.ki-charge-filter {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: .75rem;
+	margin: .75rem 0 1rem;
+}
+.ki-charge-filter .button { margin: 0; }
+.ki-charge-filter :focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+#charge-list td { overflow-wrap: anywhere; }
+#charge-list .amount { font-variant-numeric: tabular-nums; }
+@media (max-width: 760px) {
+	.ki-charge-filter label { flex-basis: 100%; }
+	.ki-charges .table-fiche-title .titre { white-space: normal; }
+	.ki-charges .table-fiche-title .toptitle { display: flex; flex-wrap: wrap; align-items: center; }
+	.ki-charges .table-fiche-title .col-right { margin-left: auto; }
+	#charge-list, #charge-list tbody { display: block; width: 100%; }
+	#charge-list thead { position: absolute; clip-path: inset(50%); width: 1px; overflow: hidden; }
+	#charge-list tbody tr {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) auto;
+		align-items: center;
+		padding: .65rem .8rem;
+	}
+	#charge-list tbody td {
+		grid-column: 1 / -1;
+		width: auto;
+		height: auto;
+		padding: .2rem 0;
+		border: 0;
+		white-space: normal;
+		text-align: left;
+	}
+	#charge-list tbody .amount { grid-column: 1; font-weight: 600; }
+	#charge-list tbody td:last-child { grid-column: 2; }
+}
