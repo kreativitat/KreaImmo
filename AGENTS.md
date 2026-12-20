@@ -14,7 +14,7 @@ KreaImmo is a GPL-3.0-or-later external Dolibarr real-estate module. Preserve ex
 - Payments keep bank account IDs in `fk_account` and bank line IDs in `fk_bank`; never interchange them.
 - [Insurance and condominium](doc/DOSSIER.md) uses the property card and Dolibarr UI guide as design references. Require explicit dossier rights plus property visibility. Keep files outside generic downloads, blocked property deletion, immutable revisions and EUR cents independent of tax reports.
 - Hook registration is company-scoped. Company cost-type defaults use native `__ENTITY__` and `(entity, ref)` replay checks; never seed business dictionaries into a fixed company.
-- SQL installation and repeatable upgrades live under `sql/`, executed by the native module installer. Preserve existing data. No automatic jobs are registered.
+- SQL installation and repeatable upgrades live under `sql/`, executed by the native module installer. Preserve existing data. Installation registers no automatic jobs. [Supplier bill classification](doc/UTILITY_BILLS.md) is explicitly enabled per company. Run it after validation commits, since the invoice form replaces categories after its validation trigger.
 - Tests use only a disposable database and synthetic fixtures. See `test/integration/README.md` and `doc/VALIDATION.md`. Never run the fixture against an ERP database or enable scheduled jobs as a test.
 - Package with `php build/buildzip.php`; output is `/tmp/module_kreaimmo-<version>.zip`. Do not publish local configuration, credentials, documents, logs or business data.
 - A push is source synchronization. Activation/deployment requires its own authorized target, backup and runtime verification. Disabling the module preserves its business records.

@@ -9,7 +9,7 @@ KreaImmo helps property managers handle their rental portfolio inside Dolibarr. 
 - **Rent collection:** rent receipts, recorded payments and collection statistics.
 - **Costs and reporting:** property costs, charge allocation and financial result views.
 - **[Insurance and condominium](doc/DOSSIER.md)** tracks cover, renewals, dues, reserves, decisions and private supporting documents per property.
-- **Utilities:** meters, readings and related costs.
+- **Utilities:** meters, readings and related costs. Optional [automatic supplier bill classification](doc/UTILITY_BILLS.md) links verified utility products to service categories and queues uncertain cases for review.
 - **Tenant access:** an optional authenticated portal for linked tenants, with separate permissions for submitting meter readings.
 - **API and MCP:** company-scoped reads and preview-first management for the portfolio, leases, receipts, payments, costs and meters, with matching KreaMCP tools.
 - **Languages:** English, European Portuguese, French and German translations.

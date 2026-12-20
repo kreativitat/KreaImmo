@@ -1,0 +1,15 @@
+UtilityReview=Utility bill review
+UtilityInstructions=Open the supplier invoice to check its service categories. Marking a bill as reviewed closes this item without changing the invoice.
+UtilityClear=No utility bills are waiting for review.
+UtilityClosed=Review complete. The invoice was left unchanged.
+UtilityUnavailable=This review is unavailable. Refresh the list or check your access.
+UtilityReviewed=Mark reviewed
+UtilityReason=Reason
+UtilityReasonProductChanged=The product no longer matches its approved reference or label.
+UtilityReasonMixedServices=The invoice mentions more than one utility.
+UtilityReasonExistingTag=The existing utility category conflicts with the bill.
+UtilityReasonNoProduct=The supplier or text suggests a utility, but there is no verified utility product.
+UtilityReasonSupplierConflict=The product conflicts with the supplier’s services.
+UtilityReasonOtherLines=The bill includes other products or unspecified lines.
+UtilityReasonRemoved=The automatic category was removed.
+UtilityReasonRevalidated=The bill was returned to draft and validated again.

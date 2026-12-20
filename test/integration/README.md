@@ -18,6 +18,9 @@ php test/integration/dossier_api.php
 
 KREAIMMO_TEST_ALLOW_WRITES=1 \
 php test/integration/utility_bills.php
+
+KREAIMMO_TEST_ALLOW_WRITES=1 \
+php test/integration/utility_automation.php
 ```
 
 The second command uses the same disposable bootstrap. It checks access to the
@@ -29,6 +32,11 @@ The third command checks native routing, API actor and company isolation,
 filtered reads, bounded document metadata, preview hashes, stale writes,
 archiving, restoration and history. The fourth command checks supplier bill category assignment, native readback,
 changed previews, restricted users, invalid statuses and company isolation.
+
+The fifth command checks the company job and review workflow in an isolated,
+rolled-back transaction. It creates no live schedule. It exercises existing
+bills, later validation of drafts, exact products, adjustments, mixed evidence,
+changed products, restored scheduler identity, manual overrides and revalidation.
 
 The bootstrap discovers the parent Dolibarr source or accepts `KREAIMMO_TEST_DOL_DOCUMENT_ROOT`. A container may override `KREAIMMO_TEST_DB_HOST` and `KREAIMMO_TEST_DB_PORT` to reach its disposable database. `KREAIMMO_TEST_BOOTSTRAP` can select a different explicit fixture bootstrap; the runner still refuses any database other than `kreaimmo_clean` and any document root outside `/tmp/kreaimmo-*`.
 

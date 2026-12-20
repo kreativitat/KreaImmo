@@ -99,8 +99,18 @@ class InterfaceKreaImmoTriggers extends DolibarrTriggers
 	{
         if (empty($conf->kreaimmo->enabled)) return 0;     // Module not active, we do nothing
 
-	    // Put here code you want to execute when a Dolibarr business events occurs.
-		// Data and type of action are stored into $object and $action
+		// Native draft resets retain categories. Queue a review on revalidation
+		// without changing the invoice, its existing tags or its validation outcome.
+		if ($action === 'BILL_SUPPLIER_UNVALIDATE' && getDolGlobalString('KREAIMMO_UTILITY_AUTOMATION')
+			&& $object->element === 'invoice_supplier' && (int) $object->entity === (int) $conf->entity && (int) $conf->entity > 0) {
+			$sql = 'UPDATE '.MAIN_DB_PREFIX.'kreaimmo_utility_decision';
+			$sql .= " SET outcome='review', reason='Revalidated', date_review=NULL, fk_reviewer=NULL";
+			$sql .= " WHERE outcome IN ('linked','manual','review') AND entity=".(int) $conf->entity.' AND fk_invoice='.(int) $object->id;
+			if (!$this->db->query($sql)) {
+				dol_syslog('KreaImmo could not reopen utility review for supplier bill '.(int) $object->id, LOG_ERR);
+			}
+			return 0;
+		}
 
         if ($action == 'KREAIMMO_VALIDATE')
 		{

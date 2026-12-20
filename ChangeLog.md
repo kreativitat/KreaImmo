@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Add opt-in, company-scoped utility classification after supplier invoice
+  validation. Store repeat-safe decisions in `kreaimmo_utility_decision`.
+  Uncertain cases appear in the meter list's bill review queue. Install the
+  decision table and verify the product and category mappings before enabling.
+
 - Expose insurance, condominium expenses and matters to KreaMCP through
   permission-checked dossier reads, document metadata and reviewed writes.
 

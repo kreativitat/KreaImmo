@@ -339,6 +339,10 @@ print '<input type="hidden" name="sortorder" value="'.$sortorder.'">';
 print '<input type="hidden" name="contextpage" value="'.$contextpage.'">';
 
 $newcardbutton = dolGetButtonTitle($langs->trans('New'), '', 'fa fa-plus-circle', dol_buildpath('/kreaimmo/compteur/immocompteur_card.php', 1).'?action=create&backtopage='.urlencode($_SERVER['PHP_SELF']), '', $permissiontoadd);
+if (getDolGlobalString('KREAIMMO_UTILITY_AUTOMATION') && $user->hasRight('fournisseur', 'facture', 'lire') && $user->hasRight('categorie', 'lire')) {
+	$langs->load('utilitybills@kreaimmo');
+	$newcardbutton = dolGetButtonTitle($langs->trans('UtilityReview'), '', 'fa fa-file-invoice', dol_buildpath('/kreaimmo/compteur/utility_bills.php', 1)).$newcardbutton;
+}
 
 print_barre_liste($title, $page, $_SERVER["PHP_SELF"], $param, $sortfield, $sortorder, $massactionbutton, $num, $nbtotalofrecords, 'object_'.$object->picto, 0, $newcardbutton, '', $limit, 0, 0, 1);
 

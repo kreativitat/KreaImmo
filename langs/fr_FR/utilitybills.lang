@@ -1,0 +1,15 @@
+UtilityReview=Vérification des factures de services
+UtilityInstructions=Ouvrez la facture fournisseur pour vérifier ses catégories. Marquer la vérification comme terminée retire la facture de cette liste sans la modifier.
+UtilityClear=Aucune facture de services à vérifier.
+UtilityClosed=Vérification terminée. La facture reste inchangée.
+UtilityUnavailable=Vérification indisponible. Actualisez la liste ou vérifiez vos droits.
+UtilityReviewed=Terminer la vérification
+UtilityReason=Motif
+UtilityReasonProductChanged=La référence ou le libellé du produit a changé.
+UtilityReasonMixedServices=La facture mentionne plusieurs services.
+UtilityReasonExistingTag=La catégorie existante ne correspond pas à la facture.
+UtilityReasonNoProduct=Le fournisseur ou le texte indique un service sans produit vérifié.
+UtilityReasonSupplierConflict=Le produit ne correspond pas aux services du fournisseur.
+UtilityReasonOtherLines=La facture comporte d’autres produits ou des lignes non identifiées.
+UtilityReasonRemoved=La catégorie automatique a été retirée.
+UtilityReasonRevalidated=La facture a été remise en brouillon puis validée de nouveau.

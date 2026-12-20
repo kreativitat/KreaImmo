@@ -1,0 +1,15 @@
+UtilityReview=Revisão das faturas de serviços
+UtilityInstructions=Abra a fatura do fornecedor para confirmar as categorias de serviço. Marcar a revisão como concluída retira a fatura desta lista sem a alterar.
+UtilityClear=Não há faturas de serviços por rever.
+UtilityClosed=Revisão concluída. A fatura não foi alterada.
+UtilityUnavailable=Não foi possível aceder à revisão. Atualize a lista ou verifique as suas permissões.
+UtilityReviewed=Concluir revisão
+UtilityReason=Motivo
+UtilityReasonProductChanged=A referência ou a designação do produto mudou.
+UtilityReasonMixedServices=A fatura menciona mais do que um serviço.
+UtilityReasonExistingTag=A categoria de serviço existente não corresponde à fatura.
+UtilityReasonNoProduct=O fornecedor ou o texto sugere um serviço, mas falta um produto verificado.
+UtilityReasonSupplierConflict=O produto não corresponde aos serviços do fornecedor.
+UtilityReasonOtherLines=A fatura inclui outros produtos ou linhas sem produto definido.
+UtilityReasonRemoved=A categoria automática foi removida.
+UtilityReasonRevalidated=A fatura voltou a rascunho e foi validada novamente.

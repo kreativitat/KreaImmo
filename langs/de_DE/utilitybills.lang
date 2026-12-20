@@ -1,0 +1,15 @@
+UtilityReview=Versorgungsrechnungen prüfen
+UtilityInstructions=Öffnen Sie die Lieferantenrechnung, um die Kategorien zu prüfen. Beim Abschließen der Prüfung bleibt die Rechnung unverändert.
+UtilityClear=Keine Versorgungsrechnungen zur Prüfung vorhanden.
+UtilityClosed=Prüfung abgeschlossen. Die Rechnung blieb unverändert.
+UtilityUnavailable=Prüfung nicht verfügbar. Aktualisieren Sie die Liste oder prüfen Sie Ihre Berechtigungen.
+UtilityReviewed=Prüfung abschließen
+UtilityReason=Grund
+UtilityReasonProductChanged=Artikelnummer oder Bezeichnung hat sich geändert.
+UtilityReasonMixedServices=Die Rechnung enthält mehrere Versorgungsarten.
+UtilityReasonExistingTag=Die vorhandene Kategorie passt nicht zur Rechnung.
+UtilityReasonNoProduct=Lieferant oder Text deutet auf eine Versorgungsleistung ohne bestätigten Artikel hin.
+UtilityReasonSupplierConflict=Der Artikel passt nicht zu den Leistungen des Lieferanten.
+UtilityReasonOtherLines=Die Rechnung enthält weitere Artikel oder unbestimmte Positionen.
+UtilityReasonRemoved=Die automatische Kategorie wurde entfernt.
+UtilityReasonRevalidated=Die Rechnung wurde auf Entwurf zurückgesetzt und erneut bestätigt.
