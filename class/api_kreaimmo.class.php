@@ -193,6 +193,50 @@ class KreaImmoApi extends DolibarrApi
 	}
 
 	/**
+	 * List supplier bills already associated with a utility in this company.
+	 *
+	 * @param int $type Company meter type ID
+	 * @param int $page Zero-based page of 100 bills
+	 * @param string $ids Optional comma-separated supplier bill IDs for readback
+	 * @return array Linked bills
+	 * @url GET utilitybills/{type}
+	 */
+	public function getUtilityBills($type, $page = 0, $ids = '')
+	{
+		$service = $this->utilityBills($type);
+		if (!is_string($ids) || strlen($ids) > 1100) {
+			throw new RestException(400, 'Invalid supplier invoice IDs');
+		}
+		$filter = array();
+		foreach ($ids === '' ? array() : explode(',', $ids) as $id) {
+			$filter[] = $this->readInteger($id, 'id', 1, 2147483647);
+		}
+		return $service->linked($this->readInteger($page, 'page', 0, 1000), $filter);
+	}
+
+	/**
+	 * Preview or add a native utility category to existing supplier bills.
+	 *
+	 * @param int $type Company meter type ID
+	 * @param array $request_data Supplier invoice IDs and preview safeguards
+	 * @return array Reviewed links
+	 * @url POST utilitybills/{type}
+	 */
+	public function linkUtilityBills($type, $request_data = null)
+	{
+		return $this->utilityBills($type)->link($request_data);
+	}
+
+	/** @return KreaImmoUtilityBills */
+	private function utilityBills($type)
+	{
+		$this->requireInternalReader();
+		$this->requireResourceRead('immocompteur');
+		require_once __DIR__.'/kreaimmoutilitybills.class.php';
+		return new KreaImmoUtilityBills($this->db, $this->readInteger($type, 'type', 1, 2147483647));
+	}
+
+	/**
 	 * Preview or apply an explicitly confirmed native management operation.
 	 *
 	 * @param string $resource Public real-estate resource

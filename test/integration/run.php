@@ -842,6 +842,8 @@ qaCheck('native Restler validates omitted and typed optional query parameters', 
 		array('kreaimmoapi/records/payments', array('limit' => '2', 'page' => '0', 'ref' => 'QA-EXACT', 'property_id' => '7', 'renter_id' => '8', 'lease_id' => '9', 'owner_id' => '10'), array(0 => 'payments', 1 => 2, 2 => 0, 3 => 'QA-EXACT', 4 => 7, 5 => 8, 6 => 9, 7 => 10)),
 		array('kreaimmoapi/lookups/property_type_id', array(), array('property_type_id', 100, 0), 'getLookups'),
 		array('kreaimmoapi/lookups/fk_mode_reglement', array('limit' => '3', 'page' => '1'), array('fk_mode_reglement', 3, 1), 'getLookups'),
+		array('kreaimmoapi/utilitybills/2', array(), array(2, 0, ''), 'getUtilityBills'),
+		array('kreaimmoapi/utilitybills/2', array('ids' => '11,12'), array(2, 0, '11,12'), 'getUtilityBills'),
 	);
 	foreach ($cases as $case) {
 		$route = Luracast\Restler\Routes::find($case[0], 'GET', 1, $case[1]);
@@ -857,7 +859,9 @@ qaCheck('native Restler serializes new API return metadata for Swagger', functio
 	$explorer = new Luracast\Restler\Explorer();
 	$responses = new ReflectionMethod($explorer, 'responses');
 	$responses->setAccessible(true);
-	foreach (array(array('kreaimmoapi/records/renters', 'GET'), array('kreaimmoapi/records/renters/17', 'GET'), array('kreaimmoapi/lookups/fk_cost_type', 'GET'), array('kreaimmoapi/manage/renters', 'POST')) as $case) {
+	foreach (array(array('kreaimmoapi/records/renters', 'GET'), array('kreaimmoapi/records/renters/17', 'GET'),
+		array('kreaimmoapi/lookups/fk_cost_type', 'GET'), array('kreaimmoapi/manage/renters', 'POST'),
+		array('kreaimmoapi/utilitybills/2', 'GET'), array('kreaimmoapi/utilitybills/2', 'POST')) as $case) {
 		$route = Luracast\Restler\Routes::find($case[0], $case[1], 1, array());
 		qaAssert($route->metadata['return']['type'] === 'array', 'API public return type is not compatible with native Restler');
 		$schema = $responses->invoke($explorer, array('metadata' => $route->metadata));

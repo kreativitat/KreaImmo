@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Associate utility types with existing validated supplier invoices through
+  previewed, additive native category links. No invoice or ledger edits.
+
 - Add a property register for insurance, condominium expenses and matters with
   deadlines, partial payments, reserve shares, version history and private attachments.
   Reactivate the module per company to install three tables, the menu and dedicated rights.

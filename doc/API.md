@@ -122,6 +122,30 @@ an active module and module-wide read access or the indicated read permission.
 Legal and rental types are further restricted to IDs 1 and 2, matching the
 write contract. Resolve choices per company even when labels coincide.
 
+## Supplier bills by utility
+
+This optional integration requires Dolibarr supplier invoice categories, tested
+on 24.0.x. Create one root category per active company-owned meter type using
+`Categorie::TYPE_SUPPLIER_INVOICE`, the current company and a unique
+`ref_ext` of `kreaimmo:utility:<meter_type_id>:<meter_type_ref>`. The
+category label appears on native supplier bills. Missing, foreign, ambiguous
+or inactive mappings refuse access. No module migration is needed.
+
+- `GET /utilitybills/{type}?page=0` returns linked supplier bills in ID order,
+  100 per page. Optional `ids` restricts readback to a comma-separated list.
+- `POST /utilitybills/{type}` accepts 1–100 distinct positive integers in
+  `supplier_invoice_ids`, `confirm=true` and `dry_run=true`. Inspect the
+  category, company, invoice references, suppliers, base-currency totals,
+  statuses, product IDs and previous membership. Repeat with `dry_run=false`
+  and the exact `expected_hash` after approval.
+- Both require an internal KreaImmo meter reader, native supplier invoice and
+  category read permissions and commercial visibility. Posting requires the
+  corresponding write rights. Only validated standard supplier bills in the
+  current company can be associated. Each batch locks and rechecks the
+  evidence, uses native category triggers and verifies membership before commit.
+  Existing tags survive. No meter readings, costs, payments or entries are
+  created. The association describes the service at invoice level only.
+
 ## Preview-first management
 
 `POST /manage/{resource}` manages the same nine resources through native Dolibarr
