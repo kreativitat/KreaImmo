@@ -40,7 +40,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && GETPOST('action', 'aZ09', 2) === 'r
 }
 
 $title = $langs->trans('UtilityReview');
-llxHeader('', $title);
+llxHeader('', $title, '', '', 0, 0, array(), array('/kreaimmo/css/utilitybills.css'), '', 'ki-utility-bills');
 print load_fiche_titre($title, '<a href="'.$back.'">'.$langs->trans('BackToList').'</a>', 'bill');
 print '<p class="opacitymedium">'.$langs->trans('UtilityInstructions').'</p>';
 try {
@@ -54,12 +54,12 @@ try {
 if (!$rows) {
 	print '<div class="info" role="status">'.$langs->trans('UtilityClear').'</div>';
 } else {
-	print '<div class="div-table-responsive"><table class="liste centpercent"><thead><tr class="liste_titre">';
+	print '<div class="div-table-responsive"><table id="ki-bill-review" class="liste centpercent"><thead><tr class="liste_titre">';
 	foreach (array('SupplierInvoice', 'Supplier', 'Date', 'UtilityReason') as $key) {
 		print '<th scope="col">'.$langs->trans($key).'</th>';
 	}
 	if ($write) {
-		print '<th scope="col" class="right">'.$langs->trans('Action').'</th>';
+		print '<th scope="col" class="right">'.$langs->trans('UtilityAction').'</th>';
 	}
 	print '</tr></thead><tbody>';
 	foreach (array_slice($rows, 0, 50) as $row) {
@@ -67,7 +67,7 @@ if (!$rows) {
 		$url = DOL_URL_ROOT.'/fourn/facture/card.php?facid='.(int) $row->fk_invoice;
 		print '<tr class="oddeven"><td><a href="'.$url.'">'.dol_escape_htmltag($row->ref).'</a>';
 		print '<br><span class="opacitymedium">'.dol_escape_htmltag($row->ref_supplier).'</span></td>';
-		print '<td>'.dol_escape_htmltag($row->nom).'</td><td class="nowrap">'.dol_print_date($db->jdate($row->datef), 'day').'</td>';
+		print '<td class="ki-supplier">'.dol_escape_htmltag($row->nom).'</td><td class="ki-date nowrap">'.dol_print_date($db->jdate($row->datef), 'day').'</td>';
 		print '<td>'.$langs->trans('UtilityReason'.$reason).'</td>';
 		if ($write) {
 			print '<td class="right"><form method="post" action="'.$base.'?page='.$page.'">';

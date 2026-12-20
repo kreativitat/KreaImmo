@@ -1,0 +1,31 @@
+/* Copyright (C) 2026 Kreativität Works <mail@kreativitat.com>
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+#ki-bill-review td { overflow-wrap: anywhere; }
+#ki-bill-review :focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+@media (max-width: 760px) {
+	.ki-utility-bills .table-fiche-title .titre { white-space: normal; }
+	.ki-utility-bills .table-fiche-title .toptitle { display: flex; flex-wrap: wrap; align-items: center; }
+	.ki-utility-bills .table-fiche-title .col-right { margin-left: auto; }
+	#ki-bill-review, #ki-bill-review tbody { display: block; width: 100%; }
+	#ki-bill-review thead { position: absolute; clip-path: inset(50%); width: 1px; overflow: hidden; }
+	#ki-bill-review tbody tr {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) auto;
+		column-gap: .75rem;
+		padding: .75rem;
+		border-top: 1px solid var(--colortopbordertitle, #adb6c0);
+	}
+	#ki-bill-review tbody td {
+		grid-column: 1 / -1;
+		height: auto;
+		padding: .2rem 0;
+		border: 0;
+		white-space: normal;
+		text-align: left;
+	}
+	#ki-bill-review tbody td:first-child { grid-column: 1; }
+	#ki-bill-review tbody .ki-date { grid-area: 1 / 2; font-variant-numeric: tabular-nums; }
+	#ki-bill-review tbody .ki-supplier { font-weight: 600; }
+	#ki-bill-review .button { margin: .4rem 0 0; min-height: 2.75rem; width: 100%; white-space: normal; }
+}

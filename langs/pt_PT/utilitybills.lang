@@ -5,6 +5,7 @@ UtilityClosed=Revisão concluída. A fatura não foi alterada.
 UtilityUnavailable=Não foi possível aceder à revisão. Atualize a lista ou verifique as suas permissões.
 UtilityReviewed=Concluir revisão
 UtilityReason=Motivo
+UtilityAction=Revisão
 UtilityReasonProductChanged=A referência ou a designação do produto mudou.
 UtilityReasonMixedServices=A fatura menciona mais do que um serviço.
 UtilityReasonExistingTag=A categoria de serviço existente não corresponde à fatura.

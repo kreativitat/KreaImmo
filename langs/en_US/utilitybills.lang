@@ -5,6 +5,7 @@ UtilityClosed=Review complete. The invoice was left unchanged.
 UtilityUnavailable=This review is unavailable. Refresh the list or check your access.
 UtilityReviewed=Mark reviewed
 UtilityReason=Reason
+UtilityAction=Review
 UtilityReasonProductChanged=The product no longer matches its approved reference or label.
 UtilityReasonMixedServices=The invoice mentions more than one utility.
 UtilityReasonExistingTag=The existing utility category conflicts with the bill.

@@ -5,6 +5,7 @@ UtilityClosed=Vérification terminée. La facture reste inchangée.
 UtilityUnavailable=Vérification indisponible. Actualisez la liste ou vérifiez vos droits.
 UtilityReviewed=Terminer la vérification
 UtilityReason=Motif
+UtilityAction=Vérification
 UtilityReasonProductChanged=La référence ou le libellé du produit a changé.
 UtilityReasonMixedServices=La facture mentionne plusieurs services.
 UtilityReasonExistingTag=La catégorie existante ne correspond pas à la facture.

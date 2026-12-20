@@ -5,6 +5,7 @@ UtilityClosed=Prüfung abgeschlossen. Die Rechnung blieb unverändert.
 UtilityUnavailable=Prüfung nicht verfügbar. Aktualisieren Sie die Liste oder prüfen Sie Ihre Berechtigungen.
 UtilityReviewed=Prüfung abschließen
 UtilityReason=Grund
+UtilityAction=Prüfung
 UtilityReasonProductChanged=Artikelnummer oder Bezeichnung hat sich geändert.
 UtilityReasonMixedServices=Die Rechnung enthält mehrere Versorgungsarten.
 UtilityReasonExistingTag=Die vorhandene Kategorie passt nicht zur Rechnung.
