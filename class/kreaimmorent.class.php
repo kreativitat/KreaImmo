@@ -162,6 +162,8 @@ class KreaImmoRent extends CommonObjectKreaImmo
 	);
 	public $rowid;
 	public $ref;
+	public $at_contract_number;
+
 	public $entity;
 	public $fk_property;
 	public $fk_owner;

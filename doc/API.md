@@ -80,9 +80,9 @@ The following fixed fields are returned in addition to `id` and `entity`:
 | --- | --- |
 | `owners` | `ref`, `status`, `fk_soc`, `fk_owner_type`, `societe`, `firstname`, `lastname`, `address`, `zip`, `town`, `country_id`, `email`, `phone`, `phone_mobile` |
 | `buildings` | `label`, `fk_property` |
-| `properties` | `ref`, `status`, `label`, `property_type_id`, `fk_property`, `fk_owner`, `fk_soc`, `juridique_id`, `datebuilt`, `target`, `area`, `numroom`, `numflat`, `numdoor`, `numfloor`, `staircase`, `building`, `address`, `zip`, `town`, `country_id` |
-| `renters` | `ref`, `status`, `fk_soc`, `societe`, `firstname`, `lastname`, `email`, `phone`, `phone_mobile`, `town`, `country_id` |
-| `leases` | `ref`, `status`, `fk_property`, `fk_owner`, `fk_renter`, `fk_account`, `fk_soc`, `location_type_id`, `vat`, `rentamount`, `chargesamount`, `totalamount`, `deposit`, `encours`, `periode`, `preavis`, `date_start`, `date_end`, `date_next_rent`, `date_last_regul`, `date_last_regul_charge` |
+| `properties` | `ref`, `status`, `label`, `property_type_id`, `fk_property`, `fk_owner`, `fk_soc`, `juridique_id`, `datebuilt`, `target`, `area`, `numroom`, `numflat`, `numdoor`, `numfloor`, `staircase`, `building`, `address`, `zip`, `town`, `country_id`, `matricial_article`, `vpt`, `fraction`, `property_nature` |
+| `renters` | `ref`, `status`, `fk_soc`, `societe`, `firstname`, `lastname`, `email`, `phone`, `phone_mobile`, `town`, `country_id`, `nif` |
+| `leases` | `ref`, `status`, `fk_property`, `fk_owner`, `fk_renter`, `fk_account`, `fk_soc`, `location_type_id`, `vat`, `rentamount`, `chargesamount`, `totalamount`, `deposit`, `encours`, `periode`, `preavis`, `date_start`, `date_end`, `date_next_rent`, `date_last_regul`, `date_last_regul_charge`, `at_contract_number` |
 | `receipts` | `ref`, `status`, `label`, `fk_rent`, `fk_property`, `fk_renter`, `fk_owner`, `fk_soc`, `date_echeance`, `date_start`, `date_end`, `rentamount`, `chargesamount`, `total_amount`, `partial_payment`, `balance`, `paye`, `vat_amount`, `vat_tx` |
 | `payments` | `ref`, `status`, `fk_rent`, `fk_receipt`, `fk_owner`, `fk_soc`, `fk_property`, `fk_renter`, `date_payment`, `amount`, `fk_mode_reglement`, `fk_payment`, `fk_bank`, `fk_account`, `num_payment` |
 | `costs` | `ref`, `status`, `label`, `fk_property`, `fk_owner`, `fk_soc`, `fk_cost_type`, `amount`, `amount_ht`, `amount_vat`, `date_start`, `date_end`, `dispatch` |
@@ -200,9 +200,9 @@ are never inferred.
 | --- | --- | --- |
 | Owners | `firstname`, `lastname`, `email` | `ref`, `fk_soc`, `fk_owner_type`, `societe`, `address`, `zip`, `town`, `country_id`, `phone`, `phone_mobile` |
 | Buildings | `label`, `fk_property` | None |
-| Properties | `label`, `property_type_id`, `fk_owner` | `fk_property`, `fk_soc`, `juridique_id`, `datebuilt`, `target`, `area`, `numroom`, `numflat`, `numdoor`, `numfloor`, `staircase`, `building`, `address`, `zip`, `town`, `country_id` |
-| Renters | `lastname` | `ref`, `fk_soc`, `societe`, `firstname`, `email`, `phone`, `phone_mobile`, `town`, `country_id` |
-| Leases | `fk_property`, `fk_owner`, `fk_renter`, `rentamount`, `chargesamount`, `date_start` | `fk_account`, `fk_soc`, `location_type_id`, `vat`, `deposit`, `periode`, `preavis`, `date_end`, `date_next_rent`, `date_last_regul`, `date_last_regul_charge` |
+| Properties | `label`, `property_type_id`, `fk_owner` | `fk_property`, `fk_soc`, `juridique_id`, `datebuilt`, `target`, `area`, `numroom`, `numflat`, `numdoor`, `numfloor`, `staircase`, `building`, `address`, `zip`, `town`, `country_id`, `matricial_article`, `vpt`, `fraction`, `property_nature` |
+| Renters | `lastname` | `ref`, `fk_soc`, `societe`, `firstname`, `email`, `phone`, `phone_mobile`, `town`, `country_id`, `nif` |
+| Leases | `fk_property`, `fk_owner`, `fk_renter`, `rentamount`, `chargesamount`, `date_start` | `fk_account`, `fk_soc`, `location_type_id`, `vat`, `deposit`, `periode`, `preavis`, `date_end`, `date_next_rent`, `date_last_regul`, `date_last_regul_charge`, `ref`, `at_contract_number` |
 | Receipts | `fk_rent`, `label`, `rentamount`, `chargesamount`, `date_start`, `date_end`, `date_echeance` | `ref`, `vat_amount`, `vat_tx` |
 | Payments | `fk_receipt`, `amount`, `date_payment`, `fk_mode_reglement` | `num_payment` |
 | Costs | `label`, `fk_property`, `amount`, `amount_ht`, `amount_vat`, `date_start`, `date_end` | `ref`, `fk_owner`, `fk_soc`, `fk_cost_type`, `dispatch` |
@@ -313,3 +313,45 @@ Only creation accepts `fk_property`. Other operations need `record_id`.
 Updates accept a nonempty field subset. Send empty `fields` for archive
 and restore. A stale plan requires fresh review. For an uncertain result,
 inspect the register before another attempt. The API has no delete route.
+
+## Activity history and Drive links
+
+KreaImmo 1.2.0 and KreaMCP 5.15.0 extend the portfolio contract. Back up
+the module and database. Run the native installer for the activity table,
+its keys and `sql/update_portfolio.sql` before using the updated API.
+Check all eleven activity foreign keys, the unique company/request index
+and six nullable columns on upgrade. Retain the tables on rollback. Older
+code lacks activity-aware deletion guards, so suspend parent deletion until
+a compatible release is active.
+
+The fiscal extension is opt-in on the portfolio API. Ordinary forms and
+legacy renter requests leave these fields untouched. Use `urban`, `rural`
+or `mixed` for property nature, exact nonnegative EUR strings for VPT and
+nine digits as text for NIF. The API checks format only. It does not contact
+AT. Omit the lease reference for native numbering or supply a unique
+nonnumeric reference. Change lease status separately with `set_status`.
+
+An internal actor with read access to the parent can use
+`GET /activities/{resource}/{id}` with zero-based page (0–1000) and
+limit (1–200), or append `/{activity_id}` for detail. Responses use
+`kreaimmo_activity_v1`. The two write steps also require parent write
+permission. Restore archived dossier entries before adding a link.
+
+```json
+{"confirm":true,"dry_run":true,"fields":{"kind":"note","title":"Lease review","occurred_on":"2026-12-20","body":"Synthetic example"}}
+```
+
+POST this preview to `/activities/{resource}/{id}`. Review the returned item
+and repeat with `dry_run=false` and its `expected_hash`. Each append changes
+the history. A stale hash is refused. Reconcile uncertain outcomes by
+reading the same parent's history before retrying.
+
+- Log `email`, `note` or `event` on owners, renters, properties or leases.
+  No delivery or calendar invitation occurs.
+- For any of the twelve resources use `kind=drive`, a title, optional body
+  and a direct HTTPS Google Drive file link in `url`. A `communication_id`
+  must belong to this same parent. The API validates the URL and stores a
+  normalized link without fetching it. Treat links and resource keys as private.
+- Dossier API `attachments` counts local files. `drive_links` counts external
+  references. The API's `missing` filter requires both counts to be zero.
+  Read links through the activity routes. Google controls file access.

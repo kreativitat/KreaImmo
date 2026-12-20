@@ -17,6 +17,9 @@ KREAIMMO_TEST_ALLOW_WRITES=1 \
 php test/integration/dossier_api.php
 
 KREAIMMO_TEST_ALLOW_WRITES=1 \
+php test/integration/activity_api.php
+
+KREAIMMO_TEST_ALLOW_WRITES=1 \
 php test/integration/utility_bills.php
 
 KREAIMMO_TEST_ALLOW_WRITES=1 \
@@ -67,3 +70,8 @@ Native receipt and renter validation also run with distinct current-company and
 fallback output roots; synthetic other-company sentinels must remain untouched.
 
 Mailing checks reproduce native filename/class discovery, including inactive-company loading. Synthetic native drafts exercise recipient counts and persistence, tenant ownership, native recipient keys, duplicate retries and authorization/status/filter denial. Only recipient selection runs; no email is sent, no delivery is queued, and no native job is activated. Mailing drafts and recipients roll back with the fixture.
+
+`activity_api.php` verifies Restler discovery, validation, all eleven foreign keys,
+the replay index, all twelve parent types, visibility, archive and parent isolation,
+link normalization, communication ownership and rollback. No URL is fetched.
+Exercise fiscal fields and lease numbering with KreaMCP's portfolio bridge.

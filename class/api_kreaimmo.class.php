@@ -126,6 +126,59 @@ class KreaImmoApi extends DolibarrApi
 	}
 
 	/**
+	 * List communications and Google Drive links on one company-owned record.
+	 *
+	 * @param string $resource Portfolio or dossier resource
+	 * @param int $id Parent record ID
+	 * @param int $limit Maximum rows, from 1 to 200
+	 * @param int $page Zero-based page, from 0 to 1000
+	 * @return array Scoped activity page
+	 * @url GET activities/{resource}/{id}
+	 */
+	public function getActivities($resource, $id, $limit = 100, $page = 0)
+	{
+		return $this->activityService($resource, $id)->listing(
+			$this->readInteger($limit, 'limit', 1, 200), $this->readInteger($page, 'page', 0, 1000)
+		);
+	}
+
+	/**
+	 * Read a communication or Drive reference through its parent.
+	 *
+	 * @param string $resource Portfolio or dossier resource
+	 * @param int $id Parent record ID
+	 * @param int $activity_id Activity ID
+	 * @return array Scoped activity
+	 * @url GET activities/{resource}/{id}/{activity_id}
+	 */
+	public function getActivity($resource, $id, $activity_id)
+	{
+		return $this->activityService($resource, $id)->detail($this->readInteger($activity_id, 'activity_id', 1, 2147483647));
+	}
+
+	/**
+	 * Preview or append a note, event, email log or Google Drive link.
+	 *
+	 * @param string $resource Portfolio or dossier resource
+	 * @param int $id Parent record ID
+	 * @param array $request_data Fields and explicit preview or apply controls
+	 * @return array Reviewed activity
+	 * @url POST activities/{resource}/{id}
+	 */
+	public function logActivity($resource, $id, $request_data = null)
+	{
+		return $this->activityService($resource, $id)->manage($request_data);
+	}
+
+	/** @return KreaImmoActivityApi */
+	private function activityService($resource, $id)
+	{
+		$this->requireInternalReader();
+		require_once __DIR__.'/kreaimmoactivityapi.class.php';
+		return new KreaImmoActivityApi($this->db, $this, $resource, $this->readInteger($id, 'id', 1, 2147483647));
+	}
+
+	/**
 	 * List insurance policies, condominium expenses or condominium matters.
 	 *
 	 * @param string $resource insurance, condo_fees or condo_matters
@@ -376,6 +429,19 @@ class KreaImmoApi extends DolibarrApi
 		$class = $definition['class'];
 		$definition['object'] = new $class($this->db);
 		$definition['fields'] = explode(',', $definition['fields']);
+		// Opt in only on the portfolio API. Generic web forms and legacy renter
+		// endpoints must never clear fiscal values or accept them via mass assignment.
+		$fiscal = array(
+			'properties' => array('matricial_article' => 64, 'fraction' => 32, 'property_nature' => 8, 'vpt' => 15),
+			'renters' => array('nif' => 9),
+			'leases' => array('at_contract_number' => 64),
+		);
+		foreach ($fiscal[$resource] ?? array() as $name => $length) {
+			$definition['fields'][] = $name;
+			// Bind as text even for DECIMAL to avoid a float conversion in CommonObject.
+			$definition['object']->fields[$name] = array('type' => 'varchar('.$length.')', 'label' => $name, 'enabled' => 1,
+				'visible' => 0, 'notnull' => -1, 'position' => 900);
+		}
 		return $definition;
 	}
 

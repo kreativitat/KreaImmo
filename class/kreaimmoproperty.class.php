@@ -146,6 +146,11 @@ class KreaImmoProperty extends CommonObjectKreaImmo
 	 * @var string Ref
 	 */
 	public $ref;
+	public $matricial_article;
+	public $vpt;
+	public $fraction;
+	public $property_nature;
+
 
 	/**
 	 * @var int Entity

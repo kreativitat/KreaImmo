@@ -195,9 +195,9 @@ class KreaImmoApiManagement
 		return array(
 			'owners' => array('required' => 'firstname,lastname,email', 'fields' => 'ref,fk_soc,fk_owner_type,societe,firstname,lastname,address,zip,town,country_id,email,phone,phone_mobile'),
 			'buildings' => array('required' => 'label,fk_property', 'fields' => 'label,fk_property'),
-			'properties' => array('required' => 'label,property_type_id,fk_owner', 'fields' => 'label,property_type_id,fk_owner,fk_property,fk_soc,juridique_id,datebuilt,target,area,numroom,numflat,numdoor,numfloor,staircase,building,address,zip,town,country_id'),
-			'renters' => array('required' => 'lastname', 'fields' => 'ref,fk_soc,societe,firstname,lastname,email,phone,phone_mobile,town,country_id'),
-			'leases' => array('required' => 'fk_property,fk_owner,fk_renter,rentamount,chargesamount,date_start', 'fields' => 'fk_property,fk_owner,fk_renter,rentamount,chargesamount,date_start,fk_account,fk_soc,location_type_id,vat,deposit,periode,preavis,date_end,date_next_rent,date_last_regul,date_last_regul_charge'),
+			'properties' => array('required' => 'label,property_type_id,fk_owner', 'fields' => 'label,property_type_id,fk_owner,fk_property,fk_soc,juridique_id,datebuilt,target,area,numroom,numflat,numdoor,numfloor,staircase,building,address,zip,town,country_id,matricial_article,vpt,fraction,property_nature'),
+			'renters' => array('required' => 'lastname', 'fields' => 'ref,fk_soc,societe,firstname,lastname,email,phone,phone_mobile,town,country_id,nif'),
+			'leases' => array('required' => 'fk_property,fk_owner,fk_renter,rentamount,chargesamount,date_start', 'fields' => 'fk_property,fk_owner,fk_renter,rentamount,chargesamount,date_start,fk_account,fk_soc,location_type_id,vat,deposit,periode,preavis,date_end,date_next_rent,date_last_regul,date_last_regul_charge,ref,at_contract_number'),
 			'receipts' => array('required' => 'fk_rent,label,rentamount,chargesamount,date_start,date_end,date_echeance', 'fields' => 'fk_rent,label,rentamount,chargesamount,date_start,date_end,date_echeance,ref,vat_amount,vat_tx'),
 			'payments' => array('required' => 'fk_receipt,amount,date_payment,fk_mode_reglement', 'fields' => 'fk_receipt,amount,date_payment,fk_mode_reglement,num_payment'),
 			'costs' => array('required' => 'label,fk_property,amount,amount_ht,amount_vat,date_start,date_end', 'fields' => 'label,fk_property,amount,amount_ht,amount_vat,date_start,date_end,ref,fk_owner,fk_soc,fk_cost_type,dispatch'),
@@ -260,6 +260,21 @@ class KreaImmoApiManagement
 					$object->preavis = 1;
 				}
 			}
+			if ($this->resource === 'leases') {
+				if (!empty($object->date_end) && $object->date_end < $object->date_start) {
+					throw new RestException(400, 'Lease end must not precede the start');
+				}
+				if (isset($fields['ref'])) {
+					if (preg_match('/^[0-9]+$/D', $fields['ref'])) {
+						throw new RestException(400, 'Numeric lease references are reserved for native numbering');
+					}
+					$sql = 'SELECT rowid FROM '.$this->db->prefix().'kreaimmo_immorent WHERE entity='.$this->entity
+						." AND ref='".$this->db->escape($fields['ref'])."' AND rowid<>".(int) ($object->id ?? 0);
+					if ($this->db->fetch_object($this->query($sql.($locking ? ' FOR UPDATE' : '')))) {
+						throw new RestException(409, 'Lease reference already in use');
+					}
+				}
+			}
 			$this->deriveFields($object, $operation, $receipt, $hash, $locking);
 			if ($this->resource === 'renters' && !$this->user->hasRight('societe', 'client', 'voir')) {
 				$result = $this->query('SELECT fk_soc FROM '.$this->db->prefix().'societe_commerciaux WHERE fk_user='.(int) $this->user->id.' AND fk_soc='.(int) $object->fk_soc);
@@ -293,6 +308,14 @@ class KreaImmoApiManagement
 			}
 			$this->assertUnreferenced($object, $hash, $locking, true);
 			$this->assertNoDocuments($object);
+			$columns = array('owners' => 'fk_owner', 'buildings' => 'fk_building', 'properties' => 'fk_property',
+				'renters' => 'fk_renter', 'leases' => 'fk_rent', 'receipts' => 'fk_receipt', 'payments' => 'fk_payment',
+				'costs' => 'fk_cost', 'meters' => 'fk_immocompteur');
+			$sql = 'SELECT rowid FROM '.$this->db->prefix().'kreaimmo_activity WHERE entity='.$this->entity
+				.' AND '.$columns[$this->resource].'='.(int) $object->id.$this->db->plimit(1);
+			if ($this->db->fetch_object($this->query($sql.($locking ? ' FOR UPDATE' : '')))) {
+				throw new RestException(409, 'A communication or Drive reference preserves this record');
+			}
 		}
 		if ($operation === 'validate') {
 			if ((int) $object->status !== 0) {
@@ -323,6 +346,22 @@ class KreaImmoApiManagement
 	{
 		if (strpos($field, 'fk_') === 0 || in_array($field, array('country_id', 'property_type_id', 'compteur_type_id'), true)) {
 			return $this->identifier($value, $field);
+		}
+		if ($field === 'vpt') {
+			if (!is_string($value) || !preg_match('/^[0-9]{1,12}(?:\.[0-9]{1,2})?$/D', $value)) {
+				throw new RestException(400, 'VPT requires an exact nonnegative EUR amount');
+			}
+			return $this->money($this->cents($value, 400));
+		}
+		if ($field === 'nif' && (!is_string($value) || !preg_match('/^[0-9]{9}$/D', $value))) {
+			throw new RestException(400, 'Use nine digits for the renter NIF');
+		}
+		if ($field === 'property_nature' && !in_array($value, array('urban', 'rural', 'mixed'), true)) {
+			throw new RestException(400, 'Unknown property nature');
+		}
+		$limits = array('matricial_article' => 64, 'fraction' => 32, 'at_contract_number' => 64);
+		if (isset($limits[$field]) && (!is_string($value) || $value === '' || $value !== trim($value) || dol_strlen($value) > $limits[$field])) {
+			throw new RestException(400, 'Invalid fiscal identifier');
 		}
 		$enums = array('vat' => array(0, 1), 'location_type_id' => array(1, 2), 'juridique_id' => array(1, 2), 'datebuilt' => array(1, 2, 3, 4, 5), 'preavis' => array(1, 2), 'target' => array(-1, 1, 2), 'dispatch' => array(0, 1));
 		if (isset($enums[$field])) {
@@ -582,7 +621,7 @@ class KreaImmoApiManagement
 			$value = isset($object->$field) ? $object->$field : null;
 			$record[$field] = $this->storedValue($object, $field, $value);
 		}
-		if ($before === null && array_key_exists('ref', $record) && (empty($object->ref) || in_array($this->resource, array('properties', 'leases', 'meters'), true))) {
+		if ($before === null && array_key_exists('ref', $record) && (empty($object->ref) || in_array($this->resource, array('properties', 'meters'), true))) {
 			$record['ref'] = null;
 		}
 		if ($operation === 'set_status') {
@@ -625,6 +664,9 @@ class KreaImmoApiManagement
 	 */
 	private function storedValue($object, $field, $value)
 	{
+		if ($field === 'vpt' && $value !== null) {
+			return $this->money($this->cents($value));
+		}
 		$metadata = $object->fields[$field];
 		$numeric = $object->isInt($metadata) || $object->isFloat($metadata);
 		if (isset($metadata['notnull']) && (int) $metadata['notnull'] === -1 && ($value === null || $value === '' || ($numeric && is_numeric($value) && (float) $value == 0))) {
@@ -649,6 +691,12 @@ class KreaImmoApiManagement
 	{
 		if ($operation === 'create') {
 			$result = $object->create($this->user);
+			// Native creation numbers leases by ID. An explicit reference replaces
+			// that number inside the same transaction, before readback.
+			if ($result > 0 && $this->resource === 'leases' && isset($fields['ref'])) {
+				$object->ref = $fields['ref'];
+				$result = $object->update($this->user);
+			}
 		} elseif ($operation === 'update') {
 			$result = $object->update($this->user);
 		} elseif ($operation === 'delete') {

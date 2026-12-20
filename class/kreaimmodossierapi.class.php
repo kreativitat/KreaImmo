@@ -67,7 +67,8 @@ final class KreaImmoDossierApi
 	private function project($row)
 	{
 		$record = array('id' => (int) $row->rowid, 'entity' => $this->entity, 'fk_property' => (int) $row->fk_property,
-			'revision' => (int) $row->revision, 'attachments' => (int) $row->attachments, 'archived' => (bool) $row->archived,
+			'revision' => (int) $row->revision, 'attachments' => (int) $row->attachments,
+			'drive_links' => (int) $row->drive_links, 'archived' => (bool) $row->archived,
 			'currency' => 'EUR', 'next_on' => $row->next_on);
 		foreach ($this->fields as $field => $column) {
 			$value = $row->$column;
@@ -82,8 +83,10 @@ final class KreaImmoDossierApi
 		$this->authorize();
 		$filters = array();
 		$files = ' FROM '.MAIN_DB_PREFIX.'kreaimmo_dossier_file f WHERE f.fk_dossier=d.rowid';
+		$links = ' FROM '.MAIN_DB_PREFIX."kreaimmo_activity a WHERE a.entity=d.entity AND a.fk_dossier=d.rowid"
+			." AND a.kind='drive' AND a.resource='".$this->db->escape($this->resource)."'";
 		$sql = 'SELECT d.rowid, d.fk_property, d.revision, d.archived, d.next_on, d.'.implode(', d.', $this->fields)
-			.', (SELECT COUNT(*)'.$files.') AS attachments FROM '.MAIN_DB_PREFIX.'kreaimmo_dossier d'
+			.', (SELECT COUNT(*)'.$files.') AS attachments, (SELECT COUNT(*)'.$links.') AS drive_links FROM '.MAIN_DB_PREFIX.'kreaimmo_dossier d'
 			.' INNER JOIN '.MAIN_DB_PREFIX.'kreaimmo_immoproperty p ON p.rowid=d.fk_property AND p.entity=d.entity'
 			." WHERE d.entity=".$this->entity." AND d.kind='".$this->db->escape($this->kind)."' AND d.archived=".(int) ($status === 'archive');
 		if ($property !== null) {
@@ -96,7 +99,7 @@ final class KreaImmoDossierApi
 				'active' => '', 'archive' => '',
 				'overdue' => " AND d.next_on < '".$today->format('Y-m-d')."'",
 				'soon' => " AND d.next_on BETWEEN '".$today->format('Y-m-d')."' AND '".$today->modify('+30 days')->format('Y-m-d')."'",
-				'missing' => ' AND NOT EXISTS (SELECT 1'.$files.')',
+				'missing' => ' AND NOT EXISTS (SELECT 1'.$files.') AND NOT EXISTS (SELECT 1'.$links.')',
 				'outstanding' => ' AND d.amount_cents>d.paid_cents',
 			);
 			if (!is_string($status) || !isset($conditions[$status])) {
@@ -127,6 +130,9 @@ final class KreaImmoDossierApi
 		// Attachment writes lock the same entry before inserting an immutable file.
 		$sql = 'SELECT COUNT(*) AS total FROM '.MAIN_DB_PREFIX.'kreaimmo_dossier_file WHERE fk_dossier='.(int) $id;
 		$row->attachments = $this->rows($sql.($lock ? ' FOR UPDATE' : ''))[0]->total;
+		$sql = 'SELECT COUNT(*) AS total FROM '.MAIN_DB_PREFIX.'kreaimmo_activity WHERE entity='.$this->entity
+			.' AND fk_dossier='.(int) $id." AND kind='drive' AND resource='".$this->db->escape($this->resource)."'";
+		$row->drive_links = $this->rows($sql.($lock ? ' FOR UPDATE' : ''))[0]->total;
 		return $this->project($row);
 	}
 
@@ -224,6 +230,7 @@ final class KreaImmoDossierApi
 		$row->rowid = $before['id'] ?? 0;
 		$row->fk_property = $before['fk_property'] ?? $id;
 		$row->revision = ($before['revision'] ?? 0) + 1;
+		$row->drive_links = $before['drive_links'] ?? 0;
 		$row->attachments = $before['attachments'] ?? 0;
 		$row->archived = false;
 		return array($this->project($row), $input);

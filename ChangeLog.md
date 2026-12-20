@@ -1,6 +1,10 @@
 # CHANGELOG MODULE KREAIMMO FOR [DOLIBARR ERP CRM](https://www.dolibarr.org)
 
-## Unreleased
+## [1.2.0] - 2026-12-20
+
+- Extend portfolio reads and reviewed writes with Portuguese property identifiers, exact VPT, renter NIF and AT contract number. Accept explicit lease references and preserve automatic numbering.
+- Log communications and attach Google Drive links under the parent record. Protect the history from parent deletion. Count external evidence in the dossier API's missing-document filter.
+- Install the activity table, keys and nullable portfolio columns before enabling the [companion tools](doc/API.md#activity-history-and-drive-links).
 
 - Allocate charges manually to tenants of the directly linked property.
   Show the owner's balance before confirmation and preserve cancelled splits.

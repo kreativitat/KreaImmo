@@ -131,6 +131,8 @@ class KreaImmoRenter extends CommonObjectKreaImmo
 	 * @var string Ref
 	 */
 	public $ref;
+	public $nif;
+
 
 	/**
 	 * @var int Entity

@@ -47,6 +47,9 @@ function bridgeActor($profile = 'full')
 	if ($profile !== 'no_dossier') {
 		$actor->rights->kreaimmo->dossier = (object) array('read' => 1, 'write' => $profile === 'read_only' ? 0 : 1);
 	}
+	if ($profile === 'no_property') {
+		unset($actor->rights->kreaimmo->property);
+	}
 	$actor->rights->societe = (object) array('client' => (object) array('voir' => $profile === 'restricted' ? 0 : 1));
 	$actor->rights->banque = (object) array('lire' => 1, 'modifier' => $profile === 'no_bank' ? 0 : 1);
 	if ($profile === 'external') {
@@ -82,7 +85,7 @@ $prefix = 'BR'.bin2hex(random_bytes(5));
 $baseline = array();
 foreach (array('kreaimmo_immoowner', 'kreaimmo_building', 'kreaimmo_immoproperty', 'kreaimmo_immorenter', 'kreaimmo_immorent', 'kreaimmo_immoreceipt',
 	'kreaimmo_immopayment', 'kreaimmo_immocost', 'kreaimmo_immocompteur', 'kreaimmo_dossier', 'kreaimmo_dossier_history', 'kreaimmo_dossier_file',
-	'c_kreaimmo_immoproperty_type', 'c_kreaimmo_immocompteur_type', 'c_paiement', 'bank_account', 'bank', 'bank_url') as $table) {
+	'kreaimmo_activity', 'c_kreaimmo_immoproperty_type', 'c_kreaimmo_immocompteur_type', 'c_paiement', 'bank_account', 'bank', 'bank_url') as $table) {
 	$baseline[$table] = (int) $db->fetch_object(kreaimmoFixtureQuery('SELECT COUNT(*) AS total FROM '.MAIN_DB_PREFIX.$table))->total;
 }
 $db->begin('Synthetic MCP contract bridge');
@@ -132,6 +135,11 @@ try {
 			$params = isset($request['params']) ? $request['params'] : array();
 			if ($method === 'GET' && preg_match('#^kreaimmoapi/lookups/([a-z_]+)$#D', $path, $parts)) {
 				$result = $api->getLookups($parts[1], $params['limit'] ?? 100, $params['page'] ?? 0);
+			} elseif ($method === 'GET' && preg_match('#^kreaimmoapi/activities/([a-z_]+)/([1-9][0-9]*)(?:/([1-9][0-9]*))?$#D', $path, $parts)) {
+				$result = isset($parts[3]) ? $api->getActivity($parts[1], (int) $parts[2], (int) $parts[3])
+					: $api->getActivities($parts[1], (int) $parts[2], $params['limit'] ?? 100, $params['page'] ?? 0);
+			} elseif ($method === 'POST' && preg_match('#^kreaimmoapi/activities/([a-z_]+)/([1-9][0-9]*)$#D', $path, $parts)) {
+				$result = $api->logActivity($parts[1], (int) $parts[2], $request['body'] ?? null);
 			} elseif ($method === 'GET' && preg_match('#^kreaimmoapi/dossiers/([a-z_]+)(?:/([1-9][0-9]*))?$#D', $path, $parts)) {
 				$result = isset($parts[2]) ? $api->getDossier($parts[1], (int) $parts[2])
 					: $api->getDossiers($parts[1], $params['limit'] ?? 100, $params['page'] ?? 0, $params['property_id'] ?? null, $params['status'] ?? null);

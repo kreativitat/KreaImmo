@@ -190,6 +190,50 @@ class CommonObjectKreaImmo extends CommonObject
 		if (!$this->checkKreaImmoWriteAccess()) {
 			return -1;
 		}
+		$activities = array(
+			'kreaimmo_immoowner' => 'fk_owner', 'kreaimmo_building' => 'fk_building',
+			'kreaimmo_immoproperty' => 'fk_property', 'kreaimmo_immorenter' => 'fk_renter',
+			'kreaimmo_immorent' => 'fk_rent', 'kreaimmo_immoreceipt' => 'fk_receipt',
+			'kreaimmo_immopayment' => 'fk_payment', 'kreaimmo_immocost' => 'fk_cost',
+			'kreaimmo_immocompteur' => 'fk_immocompteur',
+		);
+		if (!isset($activities[$this->table_element])) {
+			return $this->deleteAfterActivityCheck($user, $notrigger, $forcechilddeletion);
+		}
+		// Serialize removal with the activity API before native document cleanup.
+		if (!$this->db->begin()) {
+			return -1;
+		}
+		try {
+			$id = (int) $this->id;
+			$lock = $this->db->query('SELECT t.rowid FROM '.MAIN_DB_PREFIX.$this->table_element.' t WHERE t.rowid='.$id
+				.' AND '.$this->getKreaImmoScopeSQL('t').' FOR UPDATE');
+			$linked = $this->db->query('SELECT rowid FROM '.MAIN_DB_PREFIX.'kreaimmo_activity WHERE '
+				.$activities[$this->table_element].'='.$id.$this->db->plimit(1).' FOR UPDATE');
+			if (!$lock || !$this->db->fetch_object($lock) || !$linked) {
+				$this->db->rollback();
+				return -1;
+			}
+			if ($this->db->fetch_object($linked)) {
+				$this->error = 'ErrorRecordHasChildren';
+				$this->errors[] = $this->error;
+				$this->db->rollback();
+				return 0;
+			}
+			$result = $this->deleteAfterActivityCheck($user, $notrigger, $forcechilddeletion);
+			if ($result <= 0 || !$this->db->commit()) {
+				$this->db->rollback();
+				return $result === 0 ? 0 : -1;
+			}
+			return $result;
+		} catch (Throwable $error) {
+			$this->db->rollback();
+			throw $error;
+		}
+	}
+
+	private function deleteAfterActivityCheck(User $user, $notrigger, $forcechilddeletion)
+	{
 		// Native deletion removes documents before the final SQL DELETE. Protect history,
 		// including cancelled versions, before any such irreversible work.
 		$references = array(
