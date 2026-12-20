@@ -514,13 +514,64 @@ function qaRecordApiChecks(array $aux)
 		$api = new KreaImmoApi();
 		DolibarrApiAccess::$user = null;
 		qaRestError(401, function () use ($api) { $api->getRecords('owners'); });
+		qaRestError(401, function () use ($api) { $api->getLookups('property_type_id'); });
 		DolibarrApiAccess::$user = qaUser();
 		$modules = $conf->modules;
 		try {
 			unset($conf->modules['kreaimmo']);
 			qaRestError(403, function () use ($api) { $api->getRecords('owners'); });
+			qaRestError(403, function () use ($api) { $api->getLookups('property_type_id'); });
 		} finally {
 			$conf->modules = $modules;
+		}
+		DolibarrApiAccess::$user = qaUser();
+	});
+}
+
+function qaLookupChecks(array $aux)
+{
+	qaCheck('lookup API enforces native permissions and bounded fixed fields', function () {
+		$api = new KreaImmoApi();
+		$permissions = array('property_type_id' => 'property', 'juridique_id' => 'property', 'location_type_id' => 'rent',
+			'compteur_type_id' => 'immocompteur', 'fk_mode_reglement' => 'payment', 'fk_cost_type' => 'cost_type', 'fk_owner_type' => 'owner');
+		foreach ($permissions as $field => $permission) {
+			DolibarrApiAccess::$user = qaUser(0, 0, 0);
+			qaRestError(403, function () use ($api, $field) { $api->getLookups($field); });
+			DolibarrApiAccess::$user->rights->kreaimmo->$permission = (object) array('read' => 1);
+			$page = $api->getLookups($field);
+			qaAssert($page['field'] === $field && $page['entity_id'] === 2 && $page['schema'] === 'kreaimmo_lookups_v1', 'Wrong dictionary identity');
+			DolibarrApiAccess::$user->socid = 123;
+			qaRestError(403, function () use ($api, $field) { $api->getLookups($field); });
+		}
+		DolibarrApiAccess::$user = qaUser();
+		qaRestError(403, function () use ($api) { $api->getLookups('fk_cost_type'); });
+		qaRestError(400, function () use ($api) { $api->getLookups('fk_bank'); });
+		qaRestError(400, function () use ($api) { $api->getLookups('property_type_id', 201); });
+		qaRestError(400, function () use ($api) { $api->getLookups('property_type_id', 1, -1); });
+	});
+	qaCheck('lookup API selects active company, shared and native choices before pagination', function () use ($aux) {
+		global $fixtures;
+		$api = new KreaImmoApi();
+		DolibarrApiAccess::$user = qaUser(0, 0, 0);
+		DolibarrApiAccess::$user->rights->kreaimmo->read = 1;
+		qaQuery("INSERT INTO ".MAIN_DB_PREFIX."c_paiement(entity, code, libelle, type, active) VALUES (2,'QATO','Test',2,1),(3,'QANO','Foreign',2,1),(2,'QAOFF','Inactive',2,0)");
+		qaQuery("INSERT INTO ".MAIN_DB_PREFIX."c_kreaimmo_juridique(entity, code, label, active) VALUES (0,'OTHER','Outside enum',1)");
+		qaQuery("UPDATE ".MAIN_DB_PREFIX."kreaimmo_immoowner_type SET status=1 WHERE rowid IN (".(int) $aux[2]['owner_type']->id.",".(int) $aux[3]['owner_type']->id.")");
+		$methods = $api->getLookups('fk_mode_reglement');
+		qaAssert(array_column($methods['items'], 'code') === array('QATO') && $methods['items'][0]['label'] === 'Test', 'Wrong native methods');
+		foreach (array('fk_owner_type' => 'owner_type', 'fk_cost_type' => 'cost_type') as $field => $kind) {
+			$ids = array_column($api->getLookups($field)['items'], 'id');
+			qaAssert(in_array((int) $aux[2][$kind]->id, $ids, true) && !in_array((int) $aux[3][$kind]->id, $ids, true), 'Foreign or missing type');
+		}
+		foreach (array('property_type_id' => 'property', 'compteur_type_id' => 'compteur') as $field => $kind) {
+			$ids = array_column($api->getLookups($field)['items'], 'id');
+			qaAssert(in_array((int) $fixtures[2][$kind]->$field, $ids, true) && !in_array((int) $fixtures[3][$kind]->$field, $ids, true), 'Wrong type visibility');
+		}
+		foreach (array('juridique_id', 'location_type_id') as $field) {
+			$first = $api->getLookups($field, 1, 0);
+			$last = $api->getLookups($field, 1, 1);
+			qaAssert($first['has_more'] && !$last['has_more'] && $first['items'][0]['id'] === 1 && $last['items'][0]['id'] === 2, 'Wrong enum pages');
+			qaAssert(array_keys($first['items'][0]) === array('id', 'entity', 'code', 'label') && $first['items'][0]['entity'] === 0, 'Invalid shared projection');
 		}
 		DolibarrApiAccess::$user = qaUser();
 	});
@@ -789,10 +840,12 @@ qaCheck('native Restler validates omitted and typed optional query parameters', 
 	$cases = array(
 		array('kreaimmoapi/records/renters', array(), array(0 => 'renters', 1 => 100, 2 => 0, 3 => null, 4 => null, 5 => null, 6 => null, 7 => null)),
 		array('kreaimmoapi/records/payments', array('limit' => '2', 'page' => '0', 'ref' => 'QA-EXACT', 'property_id' => '7', 'renter_id' => '8', 'lease_id' => '9', 'owner_id' => '10'), array(0 => 'payments', 1 => 2, 2 => 0, 3 => 'QA-EXACT', 4 => 7, 5 => 8, 6 => 9, 7 => 10)),
+		array('kreaimmoapi/lookups/property_type_id', array(), array('property_type_id', 100, 0), 'getLookups'),
+		array('kreaimmoapi/lookups/fk_mode_reglement', array('limit' => '3', 'page' => '1'), array('fk_mode_reglement', 3, 1), 'getLookups'),
 	);
 	foreach ($cases as $case) {
 		$route = Luracast\Restler\Routes::find($case[0], 'GET', 1, $case[1]);
-		qaAssert($route->className === 'KreaImmoApi' && $route->methodName === 'getRecords' && $route->accessLevel >= 2, 'Protected native route metadata changed');
+		qaAssert($route->className === 'KreaImmoApi' && $route->methodName === ($case[3] ?? 'getRecords') && $route->accessLevel >= 2, 'Protected native route metadata changed');
 		foreach ($route->metadata['param'] as $index => $parameter) {
 			$info = new Luracast\Restler\Data\ValidationInfo($parameter);
 			$actual = Luracast\Restler\Data\Validator::validate($route->parameters[$index], $info);
@@ -804,7 +857,7 @@ qaCheck('native Restler serializes new API return metadata for Swagger', functio
 	$explorer = new Luracast\Restler\Explorer();
 	$responses = new ReflectionMethod($explorer, 'responses');
 	$responses->setAccessible(true);
-	foreach (array(array('kreaimmoapi/records/renters', 'GET'), array('kreaimmoapi/records/renters/17', 'GET'), array('kreaimmoapi/manage/renters', 'POST')) as $case) {
+	foreach (array(array('kreaimmoapi/records/renters', 'GET'), array('kreaimmoapi/records/renters/17', 'GET'), array('kreaimmoapi/lookups/fk_cost_type', 'GET'), array('kreaimmoapi/manage/renters', 'POST')) as $case) {
 		$route = Luracast\Restler\Routes::find($case[0], $case[1], 1, array());
 		qaAssert($route->metadata['return']['type'] === 'array', 'API public return type is not compatible with native Restler');
 		$schema = $responses->invoke($explorer, array('metadata' => $route->metadata));
@@ -1230,6 +1283,7 @@ try {
 		$user = qaUser();
 		if (isset($aux[2], $aux[3])) {
 			qaRecordApiChecks($aux);
+			qaLookupChecks($aux);
 			qaManagementChecks();
 			foreach (array('owner_type' => 'label', 'cost_type' => 'label', 'building' => 'label', 'cost_detail' => 'amount', 'spreadzone' => 'percent_application', 'compteur_cost' => 'amount') as $kind => $field) {
 				qaCheck($kind.' CRUD and inherited company isolation', function () use ($aux, $kind, $field) {

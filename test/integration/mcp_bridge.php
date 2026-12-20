@@ -41,7 +41,7 @@ function bridgeActor($profile = 'full')
 	$actor->admin = 0;
 	$actor->rights = new stdClass();
 	$actor->rights->kreaimmo = new stdClass();
-	foreach (array('owner', 'property', 'renter', 'rent', 'receipt', 'cost', 'immocompteur', 'payment') as $domain) {
+	foreach (array('owner', 'property', 'renter', 'rent', 'receipt', 'cost', 'cost_type', 'immocompteur', 'payment') as $domain) {
 		$actor->rights->kreaimmo->$domain = (object) array('read' => 1, 'write' => $profile === 'read_only' ? 0 : 1, 'delete' => $profile === 'read_only' ? 0 : 1);
 	}
 	$actor->rights->societe = (object) array('client' => (object) array('voir' => $profile === 'restricted' ? 0 : 1));
@@ -124,11 +124,13 @@ try {
 			$api = new KreaImmoApi();
 			$path = isset($request['path']) ? $request['path'] : '';
 			$method = isset($request['method']) ? $request['method'] : '';
-			if ($method === 'GET' && preg_match('#^kreaimmoapi/records/([a-z]+)(?:/([1-9][0-9]*))?$#D', $path, $parts)) {
+			$params = isset($request['params']) ? $request['params'] : array();
+			if ($method === 'GET' && preg_match('#^kreaimmoapi/lookups/([a-z_]+)$#D', $path, $parts)) {
+				$result = $api->getLookups($parts[1], $params['limit'] ?? 100, $params['page'] ?? 0);
+			} elseif ($method === 'GET' && preg_match('#^kreaimmoapi/records/([a-z]+)(?:/([1-9][0-9]*))?$#D', $path, $parts)) {
 				if (isset($parts[2])) {
 					$result = $api->getRecord($parts[1], (int) $parts[2]);
 				} else {
-					$params = isset($request['params']) ? $request['params'] : array();
 					$result = $api->getRecords($parts[1], isset($params['limit']) ? $params['limit'] : 100,
 						isset($params['page']) ? $params['page'] : 0, isset($params['ref']) ? $params['ref'] : null,
 						isset($params['property_id']) ? $params['property_id'] : null, isset($params['renter_id']) ? $params['renter_id'] : null,

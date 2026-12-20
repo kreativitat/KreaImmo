@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Add authenticated `GET /kreaimmoapi/lookups/{field}` for seven management
+  dictionaries. Apply native read permissions, active flags and company sharing
+  before pagination. KreaMCP can now show valid IDs when preparing writes.
+
 ## [1.1.1] - 2026-11-21
 
 - Use native Restler-compatible public parameter and return annotations while retaining detailed static-analysis types. Omitted optional filters still default to null; strict handler validation is unchanged.

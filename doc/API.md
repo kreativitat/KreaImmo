@@ -102,6 +102,26 @@ These are stored records, not computed accounting conclusions. In particular,
 Read routes preserve the stored financial evidence. Renter reads also retain
 native third-party/commercial-assignment visibility.
 
+## Management choices
+
+`GET /lookups/{field}?limit=100&page=0` lists active choices in ID order.
+The `kreaimmo_lookups_v1` response includes `entity_id`, `field`, `items`,
+`limit`, `page` and `has_more`. Each item carries `id`, `entity`, `code` and
+`label`. Limits are 1–200 and pages are 0–1000. Require an internal user,
+an active module and module-wide read access or the indicated read permission.
+
+| Field | Permission group | Scope |
+| --- | --- | --- |
+| `fk_owner_type` | `owner` | Current company |
+| `fk_cost_type` | `cost_type` | Current company |
+| `property_type_id`, `juridique_id` | `property` | Current company and shared values |
+| `location_type_id` | `rent` | Current company and shared values |
+| `compteur_type_id` | `immocompteur` | Current company and shared values |
+| `fk_mode_reglement` | `payment` | Native `getEntity('c_paiement')` sharing |
+
+Legal and rental types are further restricted to IDs 1 and 2, matching the
+write contract. Resolve choices per company even when labels coincide.
+
 ## Preview-first management
 
 `POST /manage/{resource}` manages the same nine resources through native Dolibarr
@@ -201,6 +221,13 @@ require a separate document-preserving workflow. A database commit failure is
 reported as an unknown outcome rather than safe to retry.
 
 ## KreaMCP
+
+KreaMCP 5.13.0 adds the optional `kreaimmo_manage` tool. Its `describe`
+operation reads the choices above and lists editable fields. It routes
+`create` and `update` to the same preview-first POST endpoint. An update
+requires `record_id`. Applying either operation requires `apply=true`,
+`confirm=true`, the reviewed `expected_hash` and a stable `idempotency_key`.
+Deploy the lookup route before enabling this tool.
 
 Compatible KreaMCP versions expose `list_kreaimmo_records` and
 `get_kreaimmo_record` through the same company-selected Dolibarr client. Use the

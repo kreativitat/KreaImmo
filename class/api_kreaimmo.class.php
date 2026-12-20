@@ -126,6 +126,73 @@ class KreaImmoApi extends DolibarrApi
 	}
 
 	/**
+	 * List active dictionary choices for a specific management field.
+	 *
+	 * @param string $field Editable dictionary field documented in doc/API.md
+	 * @param int $limit Maximum rows, from 1 to 200
+	 * @param int $page Zero-based page, from 0 to 1000
+	 * @return array Versioned dictionary page
+	 * @phpstan-return array<string,mixed>
+	 * @url GET lookups/{field}
+	 */
+	public function getLookups($field, $limit = 100, $page = 0)
+	{
+		global $conf;
+		$this->requireInternalReader();
+		$definitions = array(
+			'fk_owner_type' => array('owner', 'kreaimmo_immoowner_type', 'ref'),
+			'fk_cost_type' => array('cost_type', 'kreaimmo_immocost_type', 'ref'),
+			'property_type_id' => array('property', 'c_kreaimmo_immoproperty_type', 'code'),
+			'juridique_id' => array('property', 'c_kreaimmo_juridique', 'code'),
+			'location_type_id' => array('rent', 'c_kreaimmo_immorent_type', 'code'),
+			'compteur_type_id' => array('immocompteur', 'c_kreaimmo_immocompteur_type', 'ref'),
+			'fk_mode_reglement' => array('payment', 'c_paiement', 'code'),
+		);
+		if (!is_string($field) || !isset($definitions[$field])) {
+			throw new RestException(400, 'Unknown KreaImmo lookup field');
+		}
+		list($permission, $table, $code) = $definitions[$field];
+		$this->requireResourceRead($permission);
+		$limit = $this->readInteger($limit, 'limit', 1, 200);
+		$page = $this->readInteger($page, 'page', 0, 1000);
+		$entity = (int) $conf->entity;
+		$entities = (string) $entity;
+		$id = 'rowid';
+		$label = 'label';
+		$active = $field === 'fk_owner_type' ? 'status' : 'active';
+		if ($field === 'fk_mode_reglement') {
+			// Match the native payment method check in KreaImmoApiManagement.
+			$entities = getEntity('c_paiement');
+			$id = 'id';
+			$label = 'libelle';
+		} elseif (strpos($table, 'c_kreaimmo_') === 0) {
+			$entities = '0, '.$entity;
+		}
+		$sql = 'SELECT t.'.$id.' AS id, t.entity, t.'.$code.' AS code, t.'.$label.' AS label';
+		$sql .= ' FROM '.MAIN_DB_PREFIX.$table.' AS t WHERE t.'.$active.' = 1 AND t.entity IN ('.$entities.')';
+		if ($field === 'juridique_id' || $field === 'location_type_id') {
+			// The native management contract accepts only these two enum values.
+			$sql .= ' AND t.rowid IN (1, 2)';
+		}
+		$sql .= $this->db->order('t.'.$id, 'ASC').$this->db->plimit($limit + 1, $page * $limit);
+		$result = $this->db->query($sql);
+		if (!$result) {
+			throw new RestException(500, 'Unable to read KreaImmo dictionary');
+		}
+		$items = array();
+		while ($row = $this->db->fetch_object($result)) {
+			$items[] = array('id' => (int) $row->id, 'entity' => (int) $row->entity, 'code' => $row->code, 'label' => $row->label);
+		}
+		$this->db->free($result);
+		$hasMore = count($items) > $limit;
+		if ($hasMore) {
+			array_pop($items);
+		}
+		return array('schema' => 'kreaimmo_lookups_v1', 'entity_id' => $entity, 'field' => $field,
+			'items' => $items, 'limit' => $limit, 'page' => $page, 'has_more' => $hasMore);
+	}
+
+	/**
 	 * Preview or apply an explicitly confirmed native management operation.
 	 *
 	 * @param string $resource Public real-estate resource
@@ -142,13 +209,8 @@ class KreaImmoApi extends DolibarrApi
 		return $service->manage($request_data);
 	}
 
-	/**
-	 * Resolve a fixed projection only after authenticating an internal reader.
-	 *
-	 * @param string $resource Public resource name
-	 * @return array<string,mixed> Trusted definition and native business object
-	 */
-	private function readDefinition($resource)
+	/** @return void */
+	private function requireInternalReader()
 	{
 		global $conf;
 		$user = DolibarrApiAccess::$user;
@@ -158,6 +220,26 @@ class KreaImmoApi extends DolibarrApi
 		if ((int) $conf->entity < 1 || !isModEnabled('kreaimmo') || !empty($user->societe_id) || !empty($user->socid)) {
 			throw new RestException(403, 'Active KreaImmo company and internal user required');
 		}
+	}
+
+	/** @param string $permission Native permission group @return void */
+	private function requireResourceRead($permission)
+	{
+		$user = DolibarrApiAccess::$user;
+		if (!$user->hasRight('kreaimmo', 'read') && !$user->hasRight('kreaimmo', $permission, 'read')) {
+			throw new RestException(403, 'KreaImmo resource read permission required');
+		}
+	}
+
+	/**
+	 * Resolve a fixed projection only after authenticating an internal reader.
+	 *
+	 * @param string $resource Public resource name
+	 * @return array<string,mixed> Trusted definition and native business object
+	 */
+	private function readDefinition($resource)
+	{
+		$this->requireInternalReader();
 		$definitions = array(
 			'owners' => array('model' => 'owner', 'class' => 'KreaImmoOwner', 'permission' => 'owner',
 				'fields' => 'ref,status,fk_soc,fk_owner_type,societe,firstname,lastname,address,zip,town,country_id,email,phone,phone_mobile', 'filters' => array('ref' => 'ref')),
@@ -188,9 +270,7 @@ class KreaImmoApi extends DolibarrApi
 			throw new RestException(400, 'Unknown KreaImmo resource');
 		}
 		$definition = $definitions[$resource];
-		if (!$user->hasRight('kreaimmo', 'read') && !$user->hasRight('kreaimmo', $definition['permission'], 'read')) {
-			throw new RestException(403, 'KreaImmo resource read permission required');
-		}
+		$this->requireResourceRead($definition['permission']);
 		dol_include_once('/kreaimmo/class/kreaimmo'.$definition['model'].'.class.php');
 		$class = $definition['class'];
 		$definition['object'] = new $class($this->db);
