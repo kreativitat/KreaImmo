@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Expose insurance, condominium expenses and matters to KreaMCP through
+  permission-checked dossier reads, document metadata and reviewed writes.
+
 - Implement the read-only annual charge allocation list. Scope the year selector
   and results to active adjustment types in the current company, keep the year
   across pages and show each charge's allocation flag. No reactivation required.

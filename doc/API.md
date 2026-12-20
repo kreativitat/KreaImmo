@@ -281,3 +281,35 @@ their corresponding native renter permission and enforce company and linked
 third-party visibility. The separate management endpoint grants
 no additional permissions. Publishing source does not deploy it or activate it
 in a company.
+
+## Insurance and condominium
+
+KreaMCP 5.14.0 uses these additional routes on the updated module. Install
+the register tables and grant dossier access before enabling this client.
+
+| Method and route | Contract |
+| --- | --- |
+| `GET /dossiers/{resource}` | `kreaimmo_records_v1` with active entries by default, ordered by ID |
+| `GET /dossiers/{resource}/{id}` | `kreaimmo_record_v1` with up to 100 file IDs, names and sizes and a `files_has_more` flag |
+| `POST /dossiers/{resource}` | `kreaimmo_dossier_v1` for create, update, archive and restore |
+
+Use `insurance`, `condo_fees` or `condo_matters` in the selected company.
+An internal user needs property or module read plus `dossier.read`.
+Preview and apply also require `dossier.write`. List filters include
+`property_id` and one `status` from active, archive, overdue, soon, missing
+or outstanding. Use `limit` 1–200 and zero-based `page` 0–1000.
+Amounts are decimal EUR strings. The [register](DOSSIER.md) handles file
+transfers, history and the evidence behind each decision.
+
+For example, preview a condominium meeting in the selected property.
+
+```json
+{"operation":"create","confirm":true,"dry_run":true,"fields":{"fk_property":42,"category":"meeting","title":"Annual meeting","start_on":"2027-01-08"}}
+```
+
+Review `before` and `after`. The ID is zero for a proposed new entry.
+Repeat the request with `dry_run=false` and the returned `expected_hash`.
+Only creation accepts `fk_property`. Other operations need `record_id`.
+Updates accept a nonempty field subset. Send empty `fields` for archive
+and restore. A stale plan requires fresh review. For an uncertain result,
+inspect the register before another attempt. The API has no delete route.

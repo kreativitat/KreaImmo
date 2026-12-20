@@ -126,6 +126,63 @@ class KreaImmoApi extends DolibarrApi
 	}
 
 	/**
+	 * List insurance policies, condominium expenses or condominium matters.
+	 *
+	 * @param string $resource insurance, condo_fees or condo_matters
+	 * @param int $limit Maximum rows, from 1 to 200
+	 * @param int $page Zero-based page, from 0 to 1000
+	 * @param int $property_id Optional property ID
+	 * @param string $status Optional active, archive, overdue, soon, missing or outstanding filter
+	 * @return array Versioned dossier page
+	 * @phpstan-return array<string,mixed>
+	 * @url GET dossiers/{resource}
+	 */
+	public function getDossiers($resource, $limit = 100, $page = 0, $property_id = null, $status = null)
+	{
+		$service = $this->dossierService($resource);
+		$limit = $this->readInteger($limit, 'limit', 1, 200);
+		$page = $this->readInteger($page, 'page', 0, 1000);
+		$property = $property_id === null ? null : $this->readInteger($property_id, 'property_id', 1, 2147483647);
+		return $service->listing($limit, $page, $property, $status);
+	}
+
+	/**
+	 * Fetch a register entry and up to 100 supporting document names and sizes.
+	 *
+	 * @param string $resource insurance, condo_fees or condo_matters
+	 * @param int $id Positive dossier ID
+	 * @return array Versioned dossier and file metadata
+	 * @phpstan-return array<string,mixed>
+	 * @url GET dossiers/{resource}/{id}
+	 */
+	public function getDossier($resource, $id)
+	{
+		return $this->dossierService($resource)->detail($this->readInteger($id, 'id', 1, 2147483647));
+	}
+
+	/**
+	 * Preview or apply a confirmed create, update, archive or restore.
+	 *
+	 * @param string $resource insurance, condo_fees or condo_matters
+	 * @param array $request_data Operation, fields and preview safeguards
+	 * @return array Versioned dossier change
+	 * @phpstan-return array<string,mixed>
+	 * @url POST dossiers/{resource}
+	 */
+	public function manageDossier($resource, $request_data = null)
+	{
+		return $this->dossierService($resource)->manage($request_data);
+	}
+
+	/** @return KreaImmoDossierApi */
+	private function dossierService($resource)
+	{
+		$this->requireInternalReader();
+		require_once __DIR__.'/kreaimmodossierapi.class.php';
+		return new KreaImmoDossierApi($this->db, $resource);
+	}
+
+	/**
 	 * List active dictionary choices for a specific management field.
 	 *
 	 * @param string $field Editable dictionary field documented in doc/API.md

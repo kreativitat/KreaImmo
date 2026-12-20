@@ -44,6 +44,9 @@ function bridgeActor($profile = 'full')
 	foreach (array('owner', 'property', 'renter', 'rent', 'receipt', 'cost', 'cost_type', 'immocompteur', 'payment') as $domain) {
 		$actor->rights->kreaimmo->$domain = (object) array('read' => 1, 'write' => $profile === 'read_only' ? 0 : 1, 'delete' => $profile === 'read_only' ? 0 : 1);
 	}
+	if ($profile !== 'no_dossier') {
+		$actor->rights->kreaimmo->dossier = (object) array('read' => 1, 'write' => $profile === 'read_only' ? 0 : 1);
+	}
 	$actor->rights->societe = (object) array('client' => (object) array('voir' => $profile === 'restricted' ? 0 : 1));
 	$actor->rights->banque = (object) array('lire' => 1, 'modifier' => $profile === 'no_bank' ? 0 : 1);
 	if ($profile === 'external') {
@@ -77,7 +80,9 @@ $user = bridgeActor();
 DolibarrApiAccess::$user = $user;
 $prefix = 'BR'.bin2hex(random_bytes(5));
 $baseline = array();
-foreach (array('kreaimmo_immoowner', 'kreaimmo_building', 'kreaimmo_immoproperty', 'kreaimmo_immorenter', 'kreaimmo_immorent', 'kreaimmo_immoreceipt', 'kreaimmo_immopayment', 'kreaimmo_immocost', 'kreaimmo_immocompteur', 'c_kreaimmo_immoproperty_type', 'c_kreaimmo_immocompteur_type', 'c_paiement', 'bank_account', 'bank', 'bank_url') as $table) {
+foreach (array('kreaimmo_immoowner', 'kreaimmo_building', 'kreaimmo_immoproperty', 'kreaimmo_immorenter', 'kreaimmo_immorent', 'kreaimmo_immoreceipt',
+	'kreaimmo_immopayment', 'kreaimmo_immocost', 'kreaimmo_immocompteur', 'kreaimmo_dossier', 'kreaimmo_dossier_history', 'kreaimmo_dossier_file',
+	'c_kreaimmo_immoproperty_type', 'c_kreaimmo_immocompteur_type', 'c_paiement', 'bank_account', 'bank', 'bank_url') as $table) {
 	$baseline[$table] = (int) $db->fetch_object(kreaimmoFixtureQuery('SELECT COUNT(*) AS total FROM '.MAIN_DB_PREFIX.$table))->total;
 }
 $db->begin('Synthetic MCP contract bridge');
@@ -127,6 +132,11 @@ try {
 			$params = isset($request['params']) ? $request['params'] : array();
 			if ($method === 'GET' && preg_match('#^kreaimmoapi/lookups/([a-z_]+)$#D', $path, $parts)) {
 				$result = $api->getLookups($parts[1], $params['limit'] ?? 100, $params['page'] ?? 0);
+			} elseif ($method === 'GET' && preg_match('#^kreaimmoapi/dossiers/([a-z_]+)(?:/([1-9][0-9]*))?$#D', $path, $parts)) {
+				$result = isset($parts[2]) ? $api->getDossier($parts[1], (int) $parts[2])
+					: $api->getDossiers($parts[1], $params['limit'] ?? 100, $params['page'] ?? 0, $params['property_id'] ?? null, $params['status'] ?? null);
+			} elseif ($method === 'POST' && preg_match('#^kreaimmoapi/dossiers/([a-z_]+)$#D', $path, $parts)) {
+				$result = $api->manageDossier($parts[1], $request['body'] ?? null);
 			} elseif ($method === 'GET' && preg_match('#^kreaimmoapi/records/([a-z]+)(?:/([1-9][0-9]*))?$#D', $path, $parts)) {
 				if (isset($parts[2])) {
 					$result = $api->getRecord($parts[1], (int) $parts[2]);
