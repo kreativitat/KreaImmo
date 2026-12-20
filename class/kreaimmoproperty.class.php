@@ -237,9 +237,9 @@ class KreaImmoProperty extends CommonObjectKreaImmo
 	 */
 	//public $class_element_line = 'ImmoPropertyline';
 	/**
-	 * @var array  Array of child tables (child tables to delete before deleting a record)
+	 * @var array  An existing register entry blocks deletion, including after archival.
 	 */
-	//protected $childtables=array('immopropertydet');
+	protected $childtables = array('kreaimmo_dossier' => array('fk_element' => 'fk_property', 'name' => 'KiDossier'));
 	/**
 	 * @var ImmoPropertyLine[]     Array of subtable lines
 	 */

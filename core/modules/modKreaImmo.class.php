@@ -575,6 +575,11 @@ class modKreaImmo extends DolibarrModules
 		$this->rights[$r][4] = 'dict';                // In php code, permission will be checked by test if ($user->rights->kreaimmo->level1->level2)
 		$this->rights[$r][5] = 'delete';
 
+		foreach (array('read' => 'Read insurance, condominium records and their documents', 'write' => 'Manage insurance, condominium records and their documents') as $operation => $label) {
+			$r++;
+			$this->rights[$r] = array(0 => $this->numero * 1000 + $r, 1 => $label, 3 => 0, 4 => 'dossier', 5 => $operation);
+		}
+
 		// Main menu entries
 		$this->menu = array();            // List of menus to add
 		$r = 0;
@@ -710,6 +715,21 @@ class modKreaImmo extends DolibarrModules
 			'target' => '',
 			'user' => 2
 		);                                // 0=Menu for internal users, 1=external users, 2=both
+
+		$this->menu[$r++] = array(
+			'fk_menu' => 'fk_mainmenu=kreaimmo',
+			'type' => 'left',
+			'titre' => 'KiDossier',
+			'mainmenu' => 'kreaimmo',
+			'leftmenu' => 'kreaimmo_dossier',
+			'url' => '/kreaimmo/property/dossier.php',
+			'langs' => 'kreaimmo@kreaimmo',
+			'position' => 1100 + $r,
+			'enabled' => '$conf->kreaimmo->enabled',
+			'perms' => '$user->rights->kreaimmo->dossier->read && ($user->rights->kreaimmo->property->read || $user->rights->kreaimmo->read)',
+			'target' => '',
+			'user' => 0
+		);
 
 		//Lot Fiscal
 		$this->menu[$r++] = array(

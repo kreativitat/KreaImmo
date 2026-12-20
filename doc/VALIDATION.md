@@ -1,5 +1,29 @@
 # KreaImmo validation
 
+## Insurance and condominium register — unreleased
+
+The [owner register](DOSSIER.md) was tested with Dolibarr 24.0.2, PHP 8.4.5
+and MariaDB 11.4.13. An isolated installation with 39 existing tables upgraded
+to 42. A separate clean installation created 42 tables. Native installer replay
+preserved synthetic records. The existing suite passed 163 checks and the
+standalone register suite passed 32. All 182 PHP files passed syntax checks.
+
+Authenticated loopback HTTP checks covered all three record types, selected
+and global property entry, partial and full payment, reserve validation, versions,
+archive and reopen, stale submissions, CSRF, duplicate creation, file type denial,
+byte-identical PDF download, duplicate attachment denial, filtering, all four
+languages and read-only or missing grants. The original PDF remained available
+after reactivation. Browser checks used locally rendered synthetic HTML with
+Eldy and module styles at 390 and 1280 pixels. Mobile rows expand for multiline
+content. The preview wrapper reported a MutationObserver error that did not
+recur on the direct list page. Authenticated interactions were checked via HTTP.
+Separate PHP workers using independent connections raced a repeated creation
+and then a same-revision update. Each pair produced one success and one conflict.
+Older version combinations, a configured antivirus engine and live deployment
+remain unverified.
+
+## Earlier releases
+
 Validation date: 2026-11-21. Module version: 1.1.1, module ID 156571.
 
 ## API and MCP management acceptance — 2026-11-21

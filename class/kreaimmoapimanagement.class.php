@@ -704,7 +704,7 @@ class KreaImmoApiManagement
 	{
 		$dependencies = array(
 			'owners' => array('immoproperty:fk_owner', 'immorent:fk_owner', 'immoreceipt:fk_owner', 'immopayment:fk_owner', 'immocost:fk_owner'),
-			'properties' => array('immoproperty:fk_property', 'building:fk_property', 'immorent:fk_property', 'immoreceipt:fk_property', 'immopayment:fk_property', 'immocost:fk_property', 'immocompteur:fk_immoproperty', 'immocost_detail:fk_property', 'immospreadzone:fk_property_parent', 'immospreadzone:fk_property_child'),
+			'properties' => array('immoproperty:fk_property', 'building:fk_property', 'immorent:fk_property', 'immoreceipt:fk_property', 'immopayment:fk_property', 'immocost:fk_property', 'immocompteur:fk_immoproperty', 'immocost_detail:fk_property', 'immospreadzone:fk_property_parent', 'immospreadzone:fk_property_child', 'dossier:fk_property'),
 			'renters' => array('immorent:fk_renter', 'immoreceipt:fk_renter', 'immopayment:fk_renter'),
 			'leases' => array('immoreceipt:fk_rent', 'immopayment:fk_rent'), 'receipts' => array('immopayment:fk_receipt'),
 			'costs' => array('immocost_detail:fk_immocost'),

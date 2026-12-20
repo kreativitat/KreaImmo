@@ -9,7 +9,15 @@ Installation checks require all 18 default cost types in the active company, exa
 ```sh
 KREAIMMO_TEST_ALLOW_WRITES=1 \
 php test/integration/run.php
+
+KREAIMMO_TEST_ALLOW_WRITES=1 \
+php test/integration/dossier.php
 ```
+
+The second command uses the same disposable bootstrap. It checks access to the
+property register, decimal input, dates, partial payments, reserve shares, stale
+updates, duplicate submissions, archive history, pagination, parent deletion
+and company isolation. Use HTTP multipart requests separately for real uploads.
 
 The bootstrap discovers the parent Dolibarr source or accepts `KREAIMMO_TEST_DOL_DOCUMENT_ROOT`. A container may override `KREAIMMO_TEST_DB_HOST` and `KREAIMMO_TEST_DB_PORT` to reach its disposable database. `KREAIMMO_TEST_BOOTSTRAP` can select a different explicit fixture bootstrap; the runner still refuses any database other than `kreaimmo_clean` and any document root outside `/tmp/kreaimmo-*`.
 

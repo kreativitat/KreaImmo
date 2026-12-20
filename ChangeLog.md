@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Add a property register for insurance, condominium expenses and matters with
+  deadlines, partial payments, reserve shares, version history and private attachments.
+  Reactivate the module per company to install three tables, the menu and dedicated rights.
+
 - Add authenticated `GET /kreaimmoapi/lookups/{field}` for seven management
   dictionaries. Apply native read permissions, active flags and company sharing
   before pagination. KreaMCP can now show valid IDs when preparing writes.

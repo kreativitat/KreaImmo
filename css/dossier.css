@@ -1,0 +1,67 @@
+/* Copyright (C) 2026 Kreativität Works <mail@kreativitat.com>
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+.ki-dossier {
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+.ki-dossier .ki-actions, .ki-dossier .ki-filter {
+	display: flex;
+	align-items: center;
+	gap: .75rem;
+	flex-wrap: wrap;
+	margin: 1rem 0;
+}
+.ki-dossier .ki-filter input[type=search] { flex: 1 1 20rem; }
+.ki-dossier .ki-filter .ki-year { width: 10rem; }
+.ki-dossier .ki-actions .butAction { margin: 0; white-space: normal; }
+.ki-dossier nav a { padding: .6rem .8rem; }
+.ki-dossier nav [aria-current] { border-bottom: 3px solid currentColor; font-weight: 600; }
+.ki-dossier .ki-fields, .ki-dossier .ki-metrics {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+	gap: 1rem;
+	margin: 1.25rem 0;
+}
+.ki-dossier .ki-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 64rem; }
+.ki-dossier .ki-fields > div, .ki-dossier .ki-filter > *, .ki-dossier .ki-actions > * {
+	min-width: 0;
+	max-width: 100%;
+	box-sizing: border-box;
+}
+.ki-dossier .ki-wide { grid-column: 1 / -1; }
+.ki-dossier .ki-metrics > div {
+	border: 1px solid var(--colortopbordertitle, #adb6c0);
+	border-radius: 6px;
+	padding: 1rem;
+}
+.ki-dossier dd { margin: .35rem 0 0; font-weight: 500; }
+.ki-dossier .ki-metrics dd { font-size: 1.55rem; font-variant-numeric: tabular-nums; }
+.ki-dossier label { display: block; margin-bottom: .35rem; }
+.ki-dossier .ki-fields :is(input, select, textarea) { width: 100%; max-width: 100%; min-width: 0; box-sizing: border-box; }
+.ki-dossier .ki-fields :is(input, select) { min-height: 2.4rem; }
+.ki-dossier details { margin: .75rem 0; }
+.ki-dossier summary { cursor: pointer; }
+.ki-dossier .badge { white-space: normal; }
+.ki-dossier .ki-mobile { display: none; }
+.ki-dossier .ki-balance { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.ki-dossier :focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+@media (max-width: 720px) {
+	.ki-dossier .ki-fields { grid-template-columns: minmax(0, 1fr); }
+	.ki-dossier .ki-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }
+	.ki-dossier .ki-metrics > div { padding: .65rem; }
+	.ki-dossier .ki-metrics dd { font-size: 1.15rem; }
+	.ki-dossier .ki-actions { gap: .5rem; }
+	.ki-dossier nav a { padding: .5rem .3rem; }
+	.ki-dossier .ki-mobile { display: inline; }
+	.ki-dossier .ki-register, .ki-dossier .ki-register tbody, .ki-dossier .ki-register tr, .ki-dossier .ki-register td {
+		display: block;
+		width: 100%;
+		height: auto;
+		box-sizing: border-box;
+		text-align: left;
+	}
+	.ki-dossier .ki-register thead { position: absolute; clip-path: inset(50%); width: 1px; overflow: hidden; }
+	.ki-dossier .ki-register td { border: 0; padding: .25rem .75rem; white-space: normal; }
+	.ki-dossier .ki-register tr { padding: .6rem 0; }
+}

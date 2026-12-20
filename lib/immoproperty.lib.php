@@ -41,6 +41,11 @@ function kreaimmo_immopropertyPrepareHead($object)
 	$head[$h][2] = 'card';
 	$h++;
 
+	require_once __DIR__.'/../class/kreaimmodossier.class.php';
+	if (KreaImmoDossier::allowed()) {
+		$head[$h++] = array(dol_buildpath('/kreaimmo/property/dossier.php', 1).'?property_id='.(int) $object->id, $langs->trans('KiDossier'), 'dossier');
+	}
+
 	if (isset($object->fields['note_public']) || isset($object->fields['note_private']))
 	{
 		$noteCount = 0;
