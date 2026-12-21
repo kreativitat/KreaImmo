@@ -1,5 +1,15 @@
 # KreaImmo validation
 
+## Building list
+
+With full list counts enabled, open `building/immobuilding_list.php` as a
+property reader. Use two buildings linked to a local property, one linked to
+another company's property and one without a parent in a disposable fixture.
+Expect two rows and a total of two. With `limit=1`, both pages must keep that
+total. Filter by a unique local label and then by the foreign label. Expect
+one match and then none. With `MAIN_DISABLE_FULL_SCANLIST` enabled, the same
+rows must remain visible without running the count query.
+
 ## Annual charge allocation list
 
 The existing menu opens `cost/immopreadcharges_card.php?action=create`. This

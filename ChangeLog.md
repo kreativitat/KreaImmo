@@ -1,5 +1,10 @@
 # CHANGELOG MODULE KREAIMMO FOR [DOLIBARR ERP CRM](https://www.dolibarr.org)
 
+## Unreleased
+
+- Fix the buildings list HTTP 500 by keeping the parent property’s company
+  filter and all search criteria intact when counting rows for pagination.
+
 ## [1.2.0] - 2026-12-20
 
 - Extend portfolio reads and reviewed writes with Portuguese property identifiers, exact VPT, renter NIF and AT contract number. Accept explicit lease references and preserve automatic numbering.
