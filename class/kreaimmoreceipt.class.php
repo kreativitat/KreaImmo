@@ -1085,7 +1085,8 @@ class KreaImmoReceipt extends CommonObjectKreaImmo
 	 */
 	public function getLibStatut($mode = 0)
 	{
-		return $this->LibStatut($this->status, $mode);
+		// Native hydration maps draft status 0 to null for this nullable field.
+		return $this->LibStatut($this->status ?? self::STATUS_DRAFT, $mode);
 	}
 
 	/**

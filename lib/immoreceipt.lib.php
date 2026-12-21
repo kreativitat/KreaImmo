@@ -22,6 +22,25 @@
  */
 
 /**
+ * Check document access after the receipt page guard and company-scoped fetch.
+ *
+ * @param KreaImmoReceipt $receipt Receipt loaded by ID or reference
+ * @return bool
+ */
+function kreaimmoCanReadReceiptDocuments(KreaImmoReceipt $receipt)
+{
+	global $conf, $user;
+
+	if (empty($receipt->id) || (int) $receipt->entity !== (int) $conf->entity) {
+		return false;
+	}
+
+	// Dolibarr needs the receipt table for both Multicompany and sales assignments.
+	$feature = $user->hasRight('kreaimmo', 'read') ? '' : 'receipt';
+	return (bool) restrictedArea($user, 'kreaimmo', $receipt, $receipt->table_element, $feature, 'fk_soc', 'rowid', 0, 1, 'read');
+}
+
+/**
  * Prepare array of tabs for KreaImmoReceipt
  *
  * @param	KreaImmoReceipt	$object		KreaImmoReceipt

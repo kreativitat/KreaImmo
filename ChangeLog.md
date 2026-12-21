@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Fix receipt document access in Multicompany. Check the receipt and its
+  company before file actions, respect write permissions and show the draft
+  label even when the receipt has no linked third party.
+
 - Add the [Portuguese AT receipt register](doc/AT_RECEIPTS.md), a read-only
   Drive scanner and confirmed native drafts. Preserve gross, withheld and
   net amounts separately. Display leases without a third party in receipt

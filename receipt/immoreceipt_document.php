@@ -62,11 +62,6 @@ $confirm = GETPOST('confirm');
 $id = (GETPOST('socid', 'int') ? GETPOST('socid', 'int') : GETPOST('id', 'int'));
 $ref = GETPOST('ref', 'alpha');
 
-// Security check - Protection if external user
-//if ($user->societe_id > 0) access_forbidden();
-if ($user->societe_id > 0) $socid = $user->societe_id;
-$result = restrictedArea($user, 'kreaimmo', $id, '', $user->hasRight('kreaimmo', 'read') ? '' : 'receipt', 'fk_soc', 'rowid', 0, 0, 'read');
-
 // Get parameters
 $sortfield = GETPOST("sortfield", 'alpha');
 $sortorder = GETPOST("sortorder", 'alpha');
@@ -91,11 +86,18 @@ $extrafields->fetch_name_optionals_label($object->table_element);
 // Load object
 include DOL_DOCUMENT_ROOT . '/core/actions_fetchobject.inc.php';  // Must be include, not include_once  // Include fetch and fetch_thirdparty but not fetch_optionals
 
-//if ($id > 0 || ! empty($ref)) $upload_dir = $conf->sellyoursaas->multidir_output[$object->entity] . "/packages/" . dol_sanitizeFileName($object->id);
-if ($id > 0 || !empty($ref)) $upload_dir = $conf->kreaimmo->multidir_output[$object->entity ? $object->entity : $conf->entity] . "/receipt/" . dol_sanitizeFileName($object->ref);
+if (!kreaimmoCanReadReceiptDocuments($object)) {
+	accessforbidden();
+}
+$receiptFolder = dol_sanitizeFileName($object->ref);
+if (trim($receiptFolder) === '' || $receiptFolder === '.' || empty($conf->kreaimmo->multidir_output[$conf->entity])) {
+	accessforbidden();
+}
+$receiptPath = 'receipt/'.$receiptFolder;
+$upload_dir = $conf->kreaimmo->multidir_output[$conf->entity].'/'.$receiptPath;
 
-$permissiontoadd = kreaimmoPageHasRight('receipt', 'write'); // Used by the include of actions_addupdatedelete.inc.php
-$permissiontoread =kreaimmoPageHasRight('receipt', 'read');
+$permissiontoadd = kreaimmoPageHasRight('receipt', 'write');
+$permissiontoread = kreaimmoPageHasRight('receipt', 'read');
 /*
  * Actions
  */
@@ -141,8 +143,12 @@ if ($object->id) {
 	$morehtmlref .= $form->editfieldkey("RefCustomer", 'ref_client', $object, $staticImmorenter->ref, $permissiontoadd, 'string', '', 0, 1);
 	$morehtmlref .= $form->editfieldval("RefCustomer", 'ref_client', $staticImmorenter->ref . ' - ' . $staticImmorenter->getFullName($langs), $object, $permissiontoadd, 'string', '', null, null, '', 1);
 	// Thirdparty
-	$morehtmlref .= '<br>'.$langs->trans('ThirdParty') . ' : ' . $object->thirdparty->getNomUrl(1, 'renter');
-	if (empty($conf->global->MAIN_DISABLE_OTHER_LINK) && $object->thirdparty->id > 0) $morehtmlref.=' (<a href="'.dol_buildpath('/kreaimmo/receipt/immoreceipt_list.php',1).'?socid='.$object->thirdparty->id.'&search_fk_soc='.urlencode($object->thirdparty->id).'">'.$langs->trans("OtherReceipts").'</a>)';
+	if (!empty($object->thirdparty->id)) {
+		$morehtmlref .= '<br>'.$langs->trans('ThirdParty').' : '.$object->thirdparty->getNomUrl(1, 'renter');
+		if (empty($conf->global->MAIN_DISABLE_OTHER_LINK)) {
+			$morehtmlref .= ' (<a href="'.dol_buildpath('/kreaimmo/receipt/immoreceipt_list.php', 1).'?socid='.(int) $object->thirdparty->id.'&amp;search_fk_soc='.(int) $object->thirdparty->id.'">'.$langs->trans('OtherReceipts').'</a>)';
+		}
+	}
 	$morehtmlref .= '</div>';
 
 	dol_banner_tab($object, 'ref', $linkback, 1, 'ref', 'ref', $morehtmlref, '', 0, '', '');
@@ -165,14 +171,10 @@ if ($object->id) {
 	print dol_get_fiche_end();
 
 	$modulepart = 'kreaimmo';
-	//$permission = kreaimmoPageHasRight('receipt', 'write');
-	$permission = 1;
-	//$permtoedit = kreaimmoPageHasRight('receipt', 'write');
-	$permtoedit = 1;
+	$permission = $permissiontoadd;
+	$permtoedit = $permissiontoadd;
 	$param = '&id=' . $object->id;
-
-	//$relativepathwithnofile='immoreceipt/' . dol_sanitizeFileName($object->id).'/';
-	$relativepathwithnofile = 'receipt/' . dol_sanitizeFileName($object->ref) . '/';
+	$relativepathwithnofile = $receiptPath.'/';
 
 	include_once DOL_DOCUMENT_ROOT . '/core/tpl/document_actions_post_headers.tpl.php';
 } else {

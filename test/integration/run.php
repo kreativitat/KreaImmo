@@ -41,6 +41,7 @@ require_once dirname(__DIR__, 2).'/class/actions_kreaimmo.class.php';
 require_once dirname(__DIR__, 2).'/class/kreaimmochargelist.class.php';
 require_once dirname(__DIR__, 2).'/class/kreaimmoproperty_type.class.php';
 require_once dirname(__DIR__, 2).'/class/kreaimmocompteur_type.class.php';
+require_once dirname(__DIR__, 2).'/lib/immoreceipt.lib.php';
 foreach (array('building', 'cost_detail', 'spreadzone', 'compteur_cost', 'owner_type', 'cost_type') as $name) {
 	require_once dirname(__DIR__, 2).'/class/kreaimmo'.$name.'.class.php';
 }
@@ -1191,6 +1192,31 @@ try {
 			$property->juridique_id = $dictionaryId;
 			qaAssert($property->update($user, true) < 0, 'Foreign legal category accepted');
 			qaAssert(qaRow($property) === $before, 'Denied legal-category change altered property');
+		});
+		qaCheck('receipt documents enforce Multicompany, read grants and third-party visibility', function () {
+			global $db, $user, $conf, $fixtures;
+			$originalActor = $user;
+			$originalModules = $conf->modules;
+			try {
+				$conf->modules['multicompany'] = 'multicompany';
+				$user = qaUser(1, 0, 0);
+				$receipt = qaFetch('KreaImmoReceipt', $fixtures[2]['receipt']->id);
+				qaAssert(empty($receipt->fk_soc) && kreaimmoCanReadReceiptDocuments($receipt), 'Granular reader cannot open a receipt without a third party');
+				qaAssert($receipt->getLibStatut(6) === $receipt->LibStatut(KreaImmoReceipt::STATUS_DRAFT, 6), 'Receipt banner lost the draft status');
+				$byRef = new KreaImmoReceipt($db);
+				qaAssert($byRef->fetch(0, $receipt->ref) > 0, 'Receipt reference lookup failed');
+				$user->rights->kreaimmo = (object) array('read' => 1);
+				qaAssert(kreaimmoCanReadReceiptDocuments($byRef), 'Module reader cannot open receipt by reference');
+				qaAssert(!kreaimmoCanReadReceiptDocuments(new KreaImmoReceipt($db)), 'Missing receipt allowed');
+				qaAssert(!kreaimmoCanReadReceiptDocuments($fixtures[3]['receipt']), 'Foreign receipt allowed');
+				$user->rights->societe->client->voir = 0;
+				qaAssert(!kreaimmoCanReadReceiptDocuments($byRef), 'Unassigned sales user allowed by reference');
+				$user = qaUser(0, 0, 0);
+				qaAssert(!kreaimmoCanReadReceiptDocuments($receipt), 'Missing read grant allowed');
+			} finally {
+				$user = $originalActor;
+				$conf->modules = $originalModules;
+			}
 		});
 		qaCheck('receipt generates a synthetic PDF document', function () {
 			global $fixtures, $langs, $conf;
