@@ -569,3 +569,26 @@ KiDebtHint=O administrador tem até 10 dias a contar do pedido para emitir a dec
 KiTransferHint=O alienante deve comunicar a transmissão ao administrador por correio registado expedido até 15 dias após a alienação. Guarde o comprovativo (DL 268/94, art. 3.º).
 KiReserveHint=Confirme no orçamento se a contribuição para o fundo corresponde a pelo menos 10 % da sua quota-parte nas restantes despesas do condomínio (DL 268/94, art. 4.º).
 KiYear=Ano de início
+
+# Autoridade Tributária
+AtRegister = Recibos de renda da AT
+AtNumber = Recibo AT · Drive
+AtPeriod = Período da renda
+AtGross = Renda bruta
+AtWithheld = Retenção
+AtNet = Líquido
+AtLease = Contrato
+AtIssued = Emissão
+AtReceived = Recebimento
+AtAll = Todos os recibos da AT
+AtStateReady = Para conferir
+AtStateCreated = Abrir recibo
+AtStateOverlap = Períodos sobrepostos
+AtStateUnmatched = Verificar contrato
+AtStateConflict = Verificar recibo existente
+AtReview = Rever rascunho
+AtConfirm = Confirmar rascunho
+AtConfirmHelp = Criar o rascunho %s por liquidar no valor de %s? Não será registado nenhum pagamento.
+AtDraftSaved = Rascunho por liquidar criado.
+AtCheckFailed = Não foi possível verificar os recibos da AT. Recarregue a página e confira a origem antes de tentar novamente.
+AtRegisterInfo = Selecione o número do recibo para abrir o PDF original no Drive. Confira os períodos sobrepostos e os contratos em falta antes de registar a renda.

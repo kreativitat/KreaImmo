@@ -283,9 +283,10 @@ $reshook = $hookmanager->executeHooks('printFieldListSelect', $parameters, $obje
 $sql .= preg_replace('/^,/', '', $hookmanager->resPrint);
 $sql = preg_replace('/,\s*$/', '', $sql);
 $sql .= " FROM " . MAIN_DB_PREFIX . $object->table_element . " as t";
-$sql .= " INNER JOIN " . MAIN_DB_PREFIX . "kreaimmo_immorenter as lc ON t.fk_renter = lc.rowid";
-$sql .= " INNER JOIN " . MAIN_DB_PREFIX . "kreaimmo_immoproperty as ll ON t.fk_property = ll.rowid";
-$sql .= " INNER JOIN " . MAIN_DB_PREFIX . "societe as soc ON soc.rowid = t.fk_soc";
+$sql .= " INNER JOIN " . MAIN_DB_PREFIX . "kreaimmo_immorenter as lc ON t.fk_renter = lc.rowid AND lc.entity = t.entity";
+$sql .= " INNER JOIN " . MAIN_DB_PREFIX . "kreaimmo_immoproperty as ll ON t.fk_property = ll.rowid AND ll.entity = t.entity";
+// Portfolio leases can have a native renter without a Dolibarr third party.
+$sql .= " LEFT JOIN " . MAIN_DB_PREFIX . "societe as soc ON soc.rowid = t.fk_soc AND soc.entity IN (".getEntity('societe').")";
 if (isset($extrafields->attributes[$object->table_element]['label']) && is_array($extrafields->attributes[$object->table_element]['label']) && count($extrafields->attributes[$object->table_element]['label'])) {
 	$sql .= " LEFT JOIN " . MAIN_DB_PREFIX . $object->table_element . "_extrafields as ef on (t.rowid = ef.fk_object)";
 }
@@ -294,6 +295,9 @@ $parameters = array();
 $reshook = $hookmanager->executeHooks('printFieldListFrom', $parameters, $object); // Note that $action and $object may have been modified by hook
 $sql .= $hookmanager->resPrint;
 $sql .= ' WHERE '.$object->getKreaImmoScopeSQL('t');
+if (!$user->hasRight('societe', 'client', 'voir')) {
+	$sql .= ' AND EXISTS (SELECT 1 FROM '.MAIN_DB_PREFIX.'societe_commerciaux sc WHERE sc.fk_soc=lc.fk_soc AND sc.fk_user='.(int) $user->id.')';
+}
 
 foreach ($search as $key => $val) {
 	if (array_key_exists($key, $object->fields)) {
@@ -479,6 +483,10 @@ print '<input type="hidden" name="page" value="' . $page . '">';
 print '<input type="hidden" name="contextpage" value="' . $contextpage . '">';
 
 $newcardbutton = dolGetButtonTitle($langs->trans('New'), '', 'fa fa-plus-circle', dol_buildpath('/kreaimmo/receipt/immoreceipt_card.php', 1) . '?action=create&backtopage=' . urlencode($_SERVER['PHP_SELF']), '', $permissiontoadd);
+require_once __DIR__.'/../class/kreaimmoatreceipt.class.php';
+if (KreaImmoAtReceipt::allowed()) {
+	$newcardbutton = dolGetButtonTitle($langs->trans('AtRegister'), '', 'fa fa-file-pdf', dol_buildpath('/kreaimmo/receipt/at.php', 1)).$newcardbutton;
+}
 
 print_barre_liste($title, $page, $_SERVER["PHP_SELF"], $param, $sortfield, $sortorder, $massactionbutton, $num, $nbtotalofrecords, 'object_' . $object->picto, 0, $newcardbutton, '', $limit, 0, 0, 1);
 
@@ -624,6 +632,7 @@ while ($i < ($limit ? min($num, $limit) : $num)) {
 
 	// Store properties in $object
 	$object->setVarsFromFetchObj($obj);
+	$totalPaid = null;
 
 	// Show here line of result
 	print '<tr class="oddeven">';
@@ -676,12 +685,13 @@ while ($i < ($limit ? min($num, $limit) : $num)) {
 				}
 				print $staticproperty->ref;
 			} elseif ($val['label'] == 'PartialPayment') {
-				if ($object->getSommePaiement()) {
-					$totalPaid = price($object->getSommePaiement(), 0, $langs, 1, -1, -1, $conf->currency);
-					print $totalPaid;
+				$totalPaid = $totalPaid ?? $object->getSommePaiement();
+				if ($totalPaid) {
+					print price($totalPaid, 0, $langs, 1, -1, -1, $conf->currency);
 				}
 			} elseif ($val['label'] == 'Balance') {
-				$balance = $object->total_amount - $object->getSommePaiement();
+				$totalPaid = $totalPaid ?? $object->getSommePaiement();
+				$balance = $object->total_amount - $totalPaid;
 
 				if ($balance >= 0) {
 
@@ -691,9 +701,10 @@ while ($i < ($limit ? min($num, $limit) : $num)) {
 					$obj->balance = $balance;
 				}
 			} elseif ($val['label'] == 'Paye') {
+				$totalPaid = $totalPaid ?? $object->getSommePaiement();
 				if ($totalPaid == 0) {
 					print $object->paye = $langs->trans('UnPaidReceipt');
-				} elseif ($balance == 0) {
+				} elseif ($object->total_amount == $totalPaid) {
 					print $object->paye = $langs->trans('PaidReceipt');
 				} else {
 					print $object->paye = $langs->trans('PartiallyPaidReceipt');

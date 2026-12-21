@@ -608,3 +608,26 @@ KiDebtHint=Le syndic dispose de 10 jours à compter de la demande pour délivrer
 KiTransferHint=Le cédant doit informer le syndic par lettre recommandée expédiée dans les 15 jours suivant la cession. Conservez la preuve d’envoi (décret-loi portugais 268/94, art. 3).
 KiReserveHint=Vérifiez que la contribution au fonds de réserve prévue au budget représente au moins 10 % de votre quote-part des autres charges de copropriété (décret-loi portugais 268/94, art. 4).
 KiYear=Année de début
+
+# Autoridade Tributária
+AtRegister = Quittances de l’AT
+AtNumber = Quittance AT · Drive
+AtPeriod = Période de location
+AtGross = Loyer brut
+AtWithheld = Retenue
+AtNet = Montant net
+AtLease = Bail
+AtIssued = Émission
+AtReceived = Encaissement
+AtAll = Toutes les quittances AT
+AtStateReady = À vérifier
+AtStateCreated = Ouvrir la quittance
+AtStateOverlap = Périodes superposées
+AtStateUnmatched = Vérifier le bail
+AtStateConflict = Vérifier la quittance existante
+AtReview = Vérifier le brouillon
+AtConfirm = Confirmer le brouillon
+AtConfirmHelp = Créer le brouillon impayé %s de %s ? Aucun paiement ne sera enregistré.
+AtDraftSaved = Brouillon impayé créé.
+AtCheckFailed = Impossible de vérifier les quittances AT. Rechargez la page et vérifiez la source avant de réessayer.
+AtRegisterInfo = Sélectionnez le numéro pour ouvrir le PDF original dans Drive. Vérifiez les périodes superposées et les baux manquants avant la saisie.

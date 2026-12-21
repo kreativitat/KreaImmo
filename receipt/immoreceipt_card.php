@@ -1113,6 +1113,13 @@ if ($object->id > 0 && (empty($action) || ($action != 'edit' && $action != 'crea
 	$object->totalpaye = $totalPaid;   // To give a chance to dol_banner_tab to use already paid amount to show correct status
 
 	dol_banner_tab($object, 'ref', $linkback, 1, 'ref', 'ref', $morehtmlref, '', 0, '', '');
+	require_once __DIR__.'/../class/kreaimmoatreceipt.class.php';
+	if (KreaImmoAtReceipt::allowed()) {
+		$source = $db->query('SELECT rowid FROM '.MAIN_DB_PREFIX.'kreaimmo_at_receipt WHERE entity='.(int) $conf->entity.' AND fk_receipt='.(int) $object->id);
+		if ($source && $db->num_rows($source)) {
+			print '<p><a href="'.dol_buildpath('/kreaimmo/receipt/at.php', 1).'?receipt='.(int) $object->id.'">'.img_picto('', 'pdf', 'class="pictofixedwidth"').$langs->trans('AtRegister').'</a></p>';
+		}
+	}
 
 	print '<div class="fichecenter">';
 	print '<div class="fichehalfleft">';

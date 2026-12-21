@@ -486,3 +486,26 @@ KiDebtHint=Die Verwaltung muss die Bescheinigung innerhalb von 10 Tagen nach Ant
 KiTransferHint=Der Veräußerer muss die Verwaltung innerhalb von 15 Tagen nach der Veräußerung per Einschreiben informieren. Bewahren Sie den Einlieferungsbeleg auf (portugiesisches Gesetzesdekret 268/94, Art. 3).
 KiReserveHint=Prüfen Sie im Wirtschaftsplan, ob der Rücklagenbeitrag mindestens 10 % Ihres Anteils an den übrigen Gemeinschaftskosten beträgt (portugiesisches Gesetzesdekret 268/94, Art. 4).
 KiYear=Anfangsjahr
+
+# Autoridade Tributária
+AtRegister = AT-Mietquittungen
+AtNumber = AT-Beleg · Drive
+AtPeriod = Mietzeitraum
+AtGross = Bruttomiete
+AtWithheld = Einbehalt
+AtNet = Nettobetrag
+AtLease = Mietvertrag
+AtIssued = Ausgestellt
+AtReceived = Eingang
+AtAll = Alle AT-Belege
+AtStateReady = Prüfbereit
+AtStateCreated = Beleg öffnen
+AtStateOverlap = Überlappende Zeiträume
+AtStateUnmatched = Vertrag prüfen
+AtStateConflict = Vorhandenen Beleg prüfen
+AtReview = Entwurf prüfen
+AtConfirm = Entwurf bestätigen
+AtConfirmHelp = Unbezahlten Entwurf %s über %s anlegen? Es wird keine Zahlung gebucht.
+AtDraftSaved = Unbezahlter Entwurf erstellt.
+AtCheckFailed = AT-Belege konnten nicht geprüft werden. Seite neu laden und Quelle vor erneutem Versuch prüfen.
+AtRegisterInfo = Über die Belegnummer öffnen Sie die Original-PDF in Drive. Prüfen Sie überlappende Zeiträume und fehlende Verträge vor der Erfassung.

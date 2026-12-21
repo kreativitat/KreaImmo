@@ -64,6 +64,11 @@ function kreaimmo_immorentPrepareHead($object)
 	$head[$h][2] = 'document';
 	$h++;
 
+	require_once __DIR__.'/../class/kreaimmoatreceipt.class.php';
+	if (KreaImmoAtReceipt::allowed()) {
+		$head[$h++] = array(dol_buildpath('/kreaimmo/receipt/at.php', 1).'?lease='.(int) $object->id, $langs->trans('AtRegister'), 'at');
+	}
+
 	$head[$h][0] = dol_buildpath("/kreaimmo/rent/immorent_agenda.php", 1).'?id='.$object->id;
 	$head[$h][1] = $langs->trans("Events");
 	$head[$h][2] = 'agenda';

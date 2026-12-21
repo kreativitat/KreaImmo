@@ -210,6 +210,9 @@ class CommonObjectKreaImmo extends CommonObject
 				.' AND '.$this->getKreaImmoScopeSQL('t').' FOR UPDATE');
 			$linked = $this->db->query('SELECT rowid FROM '.MAIN_DB_PREFIX.'kreaimmo_activity WHERE '
 				.$activities[$this->table_element].'='.$id.$this->db->plimit(1).' FOR UPDATE');
+			if ($this->table_element === 'kreaimmo_immoreceipt' && $linked && !$this->db->num_rows($linked)) {
+				$linked = $this->db->query('SELECT rowid FROM '.MAIN_DB_PREFIX.'kreaimmo_at_receipt WHERE fk_receipt='.$id.' FOR UPDATE');
+			}
 			if (!$lock || !$this->db->fetch_object($lock) || !$linked) {
 				$this->db->rollback();
 				return -1;

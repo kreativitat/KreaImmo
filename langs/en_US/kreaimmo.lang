@@ -557,3 +557,26 @@ KiDebtHint=The administrator has up to 10 days from the request to issue the sta
 KiTransferHint=The transferor must send the administrator a registered letter within 15 days of transfer. Keep proof of posting (Portuguese Decree-Law 268/94, art. 3).
 KiReserveHint=Check the budget for a reserve contribution of at least 10% of your share of the other common expenses (Portuguese Decree-Law 268/94, art. 4).
 KiYear=Start year
+
+# Autoridade Tributária
+AtRegister = AT rent receipts
+AtNumber = AT receipt · Drive
+AtPeriod = Rental period
+AtGross = Gross rent
+AtWithheld = Withheld
+AtNet = Received
+AtLease = Lease
+AtIssued = Issued
+AtReceived = Received
+AtAll = All AT receipts
+AtStateReady = Ready to review
+AtStateCreated = Open receipt
+AtStateOverlap = Overlapping periods
+AtStateUnmatched = Check lease
+AtStateConflict = Check existing receipt
+AtReview = Review draft
+AtConfirm = Confirm draft
+AtConfirmHelp = Create unpaid draft %s for %s? No payment will be posted.
+AtDraftSaved = Unpaid draft created.
+AtCheckFailed = Could not verify the AT receipts. Reload and check the source before retrying.
+AtRegisterInfo = Open an AT number to view the original PDF in Drive. Check overlapping periods and missing leases before recording rent.

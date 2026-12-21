@@ -765,6 +765,7 @@ class KreaImmoApiManagement
 			'costs' => array('immocost_detail:fk_immocost'),
 		);
 		if ($deleting) {
+			$dependencies['receipts'][] = 'at_receipt:fk_receipt';
 			$dependencies['costs'][] = 'tenant_allocation:fk_cost';
 			$dependencies['owners'][] = 'tenant_allocation:fk_owner';
 			$dependencies['properties'][] = 'tenant_allocation:fk_property';
