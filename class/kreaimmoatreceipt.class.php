@@ -2,6 +2,7 @@
 /* Copyright (C) 2026 Kreativität Works <mail@kreativitat.com>
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
+require_once DOL_DOCUMENT_ROOT.'/core/lib/date.lib.php';
 require_once __DIR__.'/../lib/kreaimmo_page.lib.php';
 require_once __DIR__.'/kreaimmoreceipt.class.php';
 
