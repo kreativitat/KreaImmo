@@ -5,7 +5,9 @@
 - Add the [Portuguese AT receipt register](doc/AT_RECEIPTS.md), a read-only
   Drive scanner and confirmed native drafts. Preserve gross, withheld and
   net amounts separately. Display leases without a third party in receipt
-  lists. Install the AT table and keys before the receipt deletion guards.
+  lists. Limit the third-party filter to parties on visible receipts and
+  stabilize pagination when due dates match. Install the AT table and keys
+  before the receipt deletion guards.
 
 - Fix the buildings list HTTP 500 by keeping the parent property’s company
   filter and all search criteria intact when counting rows for pagination.

@@ -282,11 +282,17 @@ $parameters = array();
 $reshook = $hookmanager->executeHooks('printFieldListSelect', $parameters, $object);    // Note that $action and $object may have been modified by hook
 $sql .= preg_replace('/^,/', '', $hookmanager->resPrint);
 $sql = preg_replace('/,\s*$/', '', $sql);
-$sql .= " FROM " . MAIN_DB_PREFIX . $object->table_element . " as t";
-$sql .= " INNER JOIN " . MAIN_DB_PREFIX . "kreaimmo_immorenter as lc ON t.fk_renter = lc.rowid AND lc.entity = t.entity";
-$sql .= " INNER JOIN " . MAIN_DB_PREFIX . "kreaimmo_immoproperty as ll ON t.fk_property = ll.rowid AND ll.entity = t.entity";
+$receiptFrom = " FROM " . MAIN_DB_PREFIX . $object->table_element . " as t";
+$receiptFrom .= " INNER JOIN " . MAIN_DB_PREFIX . "kreaimmo_immorenter as lc ON t.fk_renter = lc.rowid AND lc.entity = t.entity";
+$receiptFrom .= " INNER JOIN " . MAIN_DB_PREFIX . "kreaimmo_immoproperty as ll ON t.fk_property = ll.rowid AND ll.entity = t.entity";
 // Portfolio leases can have a native renter without a Dolibarr third party.
-$sql .= " LEFT JOIN " . MAIN_DB_PREFIX . "societe as soc ON soc.rowid = t.fk_soc AND soc.entity IN (".getEntity('societe').")";
+$receiptFrom .= " LEFT JOIN " . MAIN_DB_PREFIX . "societe as soc ON soc.rowid = t.fk_soc AND soc.entity IN (".getEntity('societe').")";
+$receiptScope = ' WHERE '.$object->getKreaImmoScopeSQL('t');
+if (!$user->hasRight('societe', 'client', 'voir')) {
+	$receiptScope .= ' AND EXISTS (SELECT 1 FROM '.MAIN_DB_PREFIX.'societe_commerciaux sc WHERE sc.fk_soc=lc.fk_soc AND sc.fk_user='.(int) $user->id.')';
+	$receiptScope .= ' AND (COALESCE(t.fk_soc,0)=0 OR EXISTS (SELECT 1 FROM '.MAIN_DB_PREFIX.'societe_commerciaux rs WHERE rs.fk_soc=soc.rowid AND rs.fk_user='.(int) $user->id.'))';
+}
+$sql .= $receiptFrom;
 if (isset($extrafields->attributes[$object->table_element]['label']) && is_array($extrafields->attributes[$object->table_element]['label']) && count($extrafields->attributes[$object->table_element]['label'])) {
 	$sql .= " LEFT JOIN " . MAIN_DB_PREFIX . $object->table_element . "_extrafields as ef on (t.rowid = ef.fk_object)";
 }
@@ -294,10 +300,7 @@ if (isset($extrafields->attributes[$object->table_element]['label']) && is_array
 $parameters = array();
 $reshook = $hookmanager->executeHooks('printFieldListFrom', $parameters, $object); // Note that $action and $object may have been modified by hook
 $sql .= $hookmanager->resPrint;
-$sql .= ' WHERE '.$object->getKreaImmoScopeSQL('t');
-if (!$user->hasRight('societe', 'client', 'voir')) {
-	$sql .= ' AND EXISTS (SELECT 1 FROM '.MAIN_DB_PREFIX.'societe_commerciaux sc WHERE sc.fk_soc=lc.fk_soc AND sc.fk_user='.(int) $user->id.')';
-}
+$sql .= $receiptScope;
 
 foreach ($search as $key => $val) {
 	if (array_key_exists($key, $object->fields)) {
@@ -383,7 +386,8 @@ $sql.=$hookmanager->resPrint;
 $sql = preg_replace('/,\s*$/', '', $sql);
 */
 
-$sql .= $db->order($sortfield, $sortorder);
+// AT imports can share a blank due date. Keep the page order deterministic.
+$sql .= $db->order($sortfield === 't.date_echeance' ? $sortfield.',t.rowid' : $sortfield, $sortorder);
 
 // Count total nb of records
 $nbtotalofrecords = '';
@@ -547,7 +551,20 @@ foreach ($object->fields as $key => $val) {
 	}
 	if (!empty($arrayfields['t.' . $key]['checked'])) {
 		print '<td class="liste_titre' . ($cssforfield ? ' ' . $cssforfield : '') . '">';
-		if (!empty($val['arrayofkeyval']) && is_array($val['arrayofkeyval'])) {
+		if ($key === 'fk_soc') {
+			// Limit the filter to receipt parties instead of rendering the entire shared directory.
+			$parties = array();
+			$partyResult = $db->query('SELECT DISTINCT soc.rowid, soc.nom'.$receiptFrom.$receiptScope.' AND soc.status=1 ORDER BY soc.nom, soc.rowid');
+			if (!$partyResult) {
+				dol_print_error($db);
+				exit;
+			}
+			while ($party = $db->fetch_object($partyResult)) {
+				$parties[(int) $party->rowid] = $party->nom;
+			}
+			$db->free($partyResult);
+			print $form->selectarray('search_fk_soc', $parties, $search[$key] ?? '', 1, 0, 0, '', 0, 0, 0, '', 'maxwidth125');
+		} elseif (!empty($val['arrayofkeyval']) && is_array($val['arrayofkeyval'])) {
 			print $form->selectarray('search_' . $key, $val['arrayofkeyval'], (isset($search[$key]) ? $search[$key] : ''), $val['notnull'], 0, 0, '', 1, 0, 0, '', 'maxwidth100', 1);
 		} elseif ((strpos($val['type'], 'integer:') === 0) || (strpos($val['type'], 'sellist:') === 0)) {
 			print $object->showInputField($val, $key, (isset($search[$key]) ? $search[$key] : ''), '', '', 'search_', 'maxwidth125', 1);
