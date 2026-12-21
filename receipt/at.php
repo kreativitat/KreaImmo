@@ -20,7 +20,7 @@ $state = isset($states[$state]) ? $state : '';
 $filter = array_filter(array('state' => $state, 'lease' => $lease, 'receipt' => $native));
 $param = $filter ? '&'.http_build_query($filter) : '';
 $page = max(0, (int) GETPOST('page', 'int'));
-$limit = min(100, max(1, (int) GETPOST('limit', 'int') ?: 25));
+$limit = min(5000, max(1, (int) GETPOST('limit', 'int') ?: 25));
 $register = new KreaImmoAtReceipt($db);
 if ($action === 'confirm') {
 	if ($_SERVER['REQUEST_METHOD'] !== 'POST' || !KreaImmoAtReceipt::allowed(true)
@@ -54,13 +54,14 @@ usort($records, static function ($a, $b) {
 });
 $count = count($records);
 $page = min($page, max(0, (int) ceil($count / $limit) - 1));
-$rows = array_slice($records, $page * $limit, $limit);
+// Dolibarr needs one extra row to enable the next page, even with a known total.
+$rows = array_slice($records, $page * $limit, $limit + 1);
 $title = $langs->trans('AtRegister');
 $back = dol_buildpath('/kreaimmo/receipt/immoreceipt_list.php', 1);
 llxHeader('', $title);
 $button = dolGetButtonTitle($langs->trans('ImmoReceipts'), '', 'fa fa-list', $back);
-print_barre_liste($title, $page, $url, $param, '', '', '', count($rows), $count, 'bill', 0, $button, '', $limit);
 print '<form method="get" action="'.$url.'" class="marginbottomonly">';
+print_barre_liste($title, $page, $url, $param.'&limit='.$limit, '', '', '', count($rows), $count, 'bill', 0, $button, '', $limit);
 foreach (array('lease' => $lease, 'receipt' => $native) as $key => $value) {
 	if ($value) {
 		print '<input type="hidden" name="'.$key.'" value="'.$value.'">';
@@ -86,7 +87,7 @@ print '</tr></thead><tbody>';
 if (!$rows) {
 	print '<tr class="oddeven"><td colspan="7" class="center opacitymedium">'.$langs->trans('NoRecordFound').'</td></tr>';
 }
-foreach ($rows as $record) {
+foreach (array_slice($rows, 0, $limit) as $record) {
 	$f = $record['facts'];
 	$leaseInfo = $record['lease'];
 	$status = $record['state'];

@@ -79,3 +79,9 @@ Run `python3 -B -m unittest discover -s test -p at_drive_test.py` for the
 synthetic PDF field and checkbox checks. Verify an unchanged rescan adds
 zero receipts, an already confirmed preview cannot replay, and annotated
 bank statements remain independent of rent balances.
+
+Check list navigation with 51 records in one filtered state. At the default
+page size the three pages should display 25, 25 and 1 receipt. Change the
+limit to 50 and check that the second page still has one record and the
+state filter survives navigation. The native toolbar needs an extra record
+to detect the next page, even when the total is known.
